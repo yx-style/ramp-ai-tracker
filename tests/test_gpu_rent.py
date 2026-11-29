@@ -718,3 +718,42 @@ selectModel = (selected, retry) => {
             self.assertIn("if: steps.gpu_scope.outputs.changed == 'true'", step)
         upload, = [s for s in steps if "actions/upload-pages-artifact" in s]
         self.assertNotIn("gpu_scope", upload)
+
+    def test_all_sources_online_shards_are_complete_and_valid(self):
+        import base64
+        root = builder.PUBLIC / "gpu-rent-all"
+        index_path = root / "index.json"
+        self.assertTrue(index_path.is_file(), "缺少全数据源目录 docs/data/gpu-rent-all/index.json")
+        index = json.loads(index_path.read_bytes())
+        models = index["models"]
+        for default_model in ("B300", "H100"):
+            self.assertIn(default_model, models)
+            self.assertIn("live", models[default_model])
+            self.assertIn("ext", models[default_model])
+        seen = set()
+        total_bytes = index_path.stat().st_size
+        for model, layers in models.items():
+            self.assertTrue(layers, f"{model} 无分片")
+            for layer, rel in layers.items():
+                self.assertIn(layer, ("live", "ext"))
+                self.assertNotIn(rel, seen, f"重复分片路径：{rel}")
+                seen.add(rel)
+                shard_path = root / rel
+                self.assertTrue(shard_path.is_file(), f"缺少分片文件：{rel}")
+                size = shard_path.stat().st_size
+                self.assertLess(size, 25_000_000, f"分片超过 25 MB：{rel}")
+                total_bytes += size
+                shard = json.loads(shard_path.read_bytes())
+                rows = json.loads(gzip.decompress(base64.b64decode(shard["catalog"])))
+                self.assertTrue(rows, f"空分片目录：{rel}")
+                pts_len = len(shard["points"])
+                for row in rows:
+                    n = row[8]
+                    if n <= 2:
+                        self.assertEqual(len(row[10]), n, f"短序列点数不符：{rel}")
+                    else:
+                        offset, length = row[10], row[11]
+                        self.assertGreaterEqual(offset, 0)
+                        self.assertGreater(length, 0)
+                        self.assertLessEqual(offset + length, pts_len, f"点位范围越界：{rel}")
+        self.assertLess(total_bytes, 250_000_000)
