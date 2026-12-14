@@ -123,8 +123,47 @@
     `OpenAI 是 ${pct(oSpendShare[L])}。最近四周 Anthropic 的 token 用量比前四周<b>${verb(gVol)}</b>，支出<b>${verb(gSpend)}</b>，` +
     `每个 token 的支出${verb(gUnit)}。同期所有厂商合计的 token 支出${verb(totSpendG)}。` +
     (U ? `按 ${U.fetched_on} 存档的美元数据换算，这一周 Ramp 样本里 Anthropic 的 token 支出约 <b>${usd(SP.anthropic[L])}</b>，年化约 ${usd(SP.anthropic[L] * 52)}（估算）。` : "");
-  document.getElementById("meta").textContent =
-    `数据截至 ${W[L]}（${wkRange(L)} 那周）· 本站构建于 ${D.built_at.replace("T", " ").replace("+00:00", " UTC")}`;
+  const meta = document.getElementById("meta");
+  const notice = document.getElementById("ramp-check");
+  const asOf = `数据截至 ${W[L]}（${wkRange(L)}）`;
+  const utc = t => new Date(t).toISOString().slice(0, 19).replace("T", " ") + " UTC";
+  meta.textContent = asOf;
+  async function refreshStatus(poll = false) {
+    if (poll && document.hidden) return;
+    try {
+      const res = await fetch("data/ramp-status.json", { cache: "no-store" });
+      if (!res.ok) throw new Error("Missing Ramp status");
+      const check = await res.json();
+      const matches = check.week_end === W[L] && check.source_sha256 === D.source_sha256;
+      notice.toggleAttribute("data-warning", true);
+      if (check.status === "error") {
+        meta.textContent = `${asOf} · 最近检查 ${utc(check.attempted_at)}`;
+        notice.textContent = "本次检查失败，沿用上次发布的数据。" +
+          (matches && check.checked_at ? `上次成功检查 ${utc(check.checked_at)}。` : "");
+        return;
+      }
+      if (check.status !== "ok" || !check.checked_at) throw new Error("Invalid Ramp status");
+      if (!matches) {
+        // Never reload during initial rendering, even if CDN caches disagree.
+        if (poll && check.source_sha256 && check.week_end >= W[L]) location.reload();
+        else throw new Error("Ramp status and data differ");
+        return;
+      }
+      meta.textContent = `${asOf} · 最近检查 ${utc(check.checked_at)}`;
+      const days = Math.floor((Date.parse(check.checked_at) - Date.parse(W[L])) / 86400000);
+      notice.toggleAttribute("data-warning", days >= 7);
+      notice.textContent = days >= 7
+        ? `检查时，Ramp 尚未发布新一周的数据，距数据截至日已过 ${days} 天。`
+        : "检查时，本站数据与 Ramp 最新周一致。";
+    } catch {
+      meta.textContent = asOf;
+      notice.toggleAttribute("data-warning", true);
+      notice.textContent = "暂时无法核实最近一次检查结果。";
+    }
+  }
+  refreshStatus();
+  window.setInterval(() => refreshStatus(true), 15 * 60 * 1000);
+  document.addEventListener("visibilitychange", () => refreshStatus(true));
 
   const dpA = dashPrice("Anthropic");
   const usdCards = U ? [

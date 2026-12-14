@@ -27,6 +27,8 @@ jobs:
   update:
     if: github.event.schedule != '17 */6 * * *' && inputs.source != 'nebius' && inputs.source != 'gpu-rent'
     runs-on: ubuntu-latest
+    outputs:
+      status_published: ${{ steps.commit.outputs.status_published }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -46,20 +48,29 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Test Ramp check handling
+        if: steps.scope.outputs.nebius_only != 'true'
+        run: python -m unittest discover -s tests -p 'test_build_ramp.py' -v
       - name: Fetch Ramp data and rebuild
+        id: ramp
         if: steps.scope.outputs.nebius_only != 'true'
         run: python scripts/build.py
-      - name: Commit if data changed
-        if: steps.scope.outputs.nebius_only != 'true'
+      - name: Commit Ramp check and successful data updates
+        id: commit
+        if: "!cancelled() && (steps.ramp.outcome == 'success' || steps.ramp.outcome == 'failure')"
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/calibers/ docs/data/tracker*.json docs/data/ramp-*.csv data/dashboard_history.json data/snapshots/
+          git add -- docs/data/ramp-status.json
+          if [[ "${{ steps.ramp.outcome }}" == success ]]; then
+            git add -- data/calibers/ docs/data/tracker*.json docs/data/ramp-*.csv data/dashboard_history.json data/snapshots/
+          fi
           if git diff --cached --quiet; then
             echo "no data change"
           else
-            git commit -m "data: Ramp update $(date -u +%Y-%m-%d)"
+            git commit -m "data: Ramp check ${{ steps.ramp.outcome }} $(date -u +%Y-%m-%d)"
             git push
+            echo "status_published=true" >> "$GITHUB_OUTPUT"
           fi
 
   nebius:
@@ -129,7 +140,7 @@ jobs:
 
   package:
     needs: [update, nebius, gpu-rent]
-    if: "!cancelled() && (needs.gpu-rent.result == 'success' || needs.update.result == 'success' || needs.nebius.result == 'success')"
+    if: "!cancelled() && (needs.gpu-rent.result == 'success' || needs.update.result == 'success' || needs.update.outputs.status_published == 'true' || needs.nebius.result == 'success')"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

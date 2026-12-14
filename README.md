@@ -4,7 +4,7 @@
 
 - 页面：`docs/`（静态 HTML，无构建依赖），由 GitHub Pages 发布
 - 数据：`scripts/build.py` 抓取接口和看板 Tokenomics 表，生成 `docs/data/`；每次接口数据变化在 `data/snapshots/` 留一份原始快照，用于对比修订
-- 更新：`.github/workflows/update.yml` 每天运行一次，数据有变化才提交
+- 更新：`.github/workflows/update.yml` 每天检查一次 tokenVolumes，在 `docs/data/ramp-status.json` 记录最近尝试时间、结果和上次成功核实的数据。失败时工作流报错，只提交检查记录，保留已发布的周数据。检查时距最新周末满 7 天，首页提示 Ramp 尚未发布新一周的数据。
 
 默认按周拼接。2026-11-01 及以前使用官方厂商指数和当时的模型序列，冻结数据来自 `2026-11-19T0749Z.json.gz`，与 `3c4c2ca` 发布的周序列相同。11 月 2 日起按模型汇总。页面可切换到最新口径全历史，CSV 与当前视图一致。
 
