@@ -22,7 +22,7 @@ const colors = [
   "#514d86",
   "#854530",
 ];
-const num = (n) => n.toLocaleString("en-US", { maximumFractionDigits: 8 }),
+const num = (n) => n.toLocaleString("en-US", { maximumFractionDigits: 9 }),
   dayMs = 86400000,
   toTime = (d) => Date.parse(d + "T00:00:00Z"),
   iso = (t) => new Date(t).toISOString().slice(0, 10);
@@ -68,16 +68,133 @@ async function unpack(s) {
   );
 }
 const dataRoot = "data/gpu-rent-all/";
+const dailyModels = new Map(),
+  dailyFiles = new Map();
 let directory, info, models;
 async function readJson(path) {
   const response = await fetch(path, { cache: "no-cache" });
   if (!response.ok) throw Error(path + "（HTTP " + response.status + "）");
   return response.json();
 }
+function priceGroup(kind) {
+  if (/可中断|现货/.test(kind)) return "现货／可中断";
+  if (/预留|容量预订|期限/.test(kind)) return "合约／期限价";
+  if (kind.startsWith("按需")) return "按需挂牌";
+  return "其他报价";
+}
+const awsRegions = {
+  "US East (N. Virginia)": "virginia",
+  "US East (Ohio)": "ohio",
+  "US West (Oregon)": "oregon",
+  "US West (N. California)": "california",
+};
+function feedKey(entry) {
+  switch (entry.source) {
+    case "AWS EC2":
+      return "aws-" + awsRegions[entry.region];
+    case "AWS Capacity Blocks":
+      return "aws-capacity-blocks";
+    case "Azure":
+      return "azure-" + entry.model.toLowerCase();
+    case "Impossible Cloud":
+      if (entry.url.startsWith("https://savrn.com/")) return "impossible-savrn";
+      if (entry.url.includes("/adriannutiu/gpu-rental-prices/"))
+        return "impossible-rental";
+      return "";
+    default:
+      return entry.source.toLowerCase();
+  }
+}
+function indexDaily({ series, status = {} }) {
+  for (const entry of series) {
+    // The historical catalog files Lambda's A6000 under RTX A6000.
+    const model = entry.model === "A6000" ? "RTX A6000" : entry.model;
+    if (!dailyModels.has(model)) dailyModels.set(model, []);
+    const feed = feedKey(entry);
+    dailyModels.get(model).push({
+      model,
+      source: "Ramp · " + entry.source,
+      name: [entry.product, entry.kind, entry.term].join(" · "),
+      group: priceGroup(entry.kind),
+      region: entry.region,
+      unit: "USD/GPU·h",
+      first: entry.first,
+      end: entry.last,
+      n: entry.count,
+      url: entry.url,
+      entry,
+      status: status[feed],
+    });
+  }
+}
+function seriesKey(s) {
+  // The historical name includes product, quote type and term. A single
+  // content-addressed file can serve multiple regions or SKUs.
+  return JSON.stringify([s.model, s.source, s.name, s.region, s.unit]);
+}
+function mergeCatalog(model, rows) {
+  const updates = dailyModels.get(model);
+  if (!updates) return rows;
+  const historical = new Map(),
+    result = [];
+  for (const s of rows) {
+    if (!s.bundle && s.source.startsWith("Ramp · "))
+      historical.set(seriesKey(s), s);
+    else result.push(s);
+  }
+  for (const update of updates) {
+    const id = seriesKey(update),
+      old = historical.get(id);
+    historical.delete(id);
+    const s = { ...update, id, old, basis: old?.basis || "" };
+    if (old) {
+      s.first = old.first < s.first ? old.first : s.first;
+      s.end = old.end > s.end ? old.end : s.end;
+      // For one or two points the endpoints give every date. Larger
+      // series are counted exactly when their daily shard is selected.
+      s.n = Math.max(old.n, s.n);
+      if (s.n <= 2)
+        s.n = new Set([old.first, old.end, update.first, update.end]).size;
+    }
+    result.push(s);
+  }
+  return result.concat([...historical.values()]);
+}
+async function dailyPoints(s) {
+  const { file, count, first, last, price } = s.entry;
+  if (!dailyFiles.has(file)) {
+    dailyFiles.set(
+      file,
+      readJson("data/" + file).catch((error) => {
+        dailyFiles.delete(file);
+        throw error;
+      }),
+    );
+  }
+  const data = await dailyFiles.get(file);
+  if (
+    !Array.isArray(data) ||
+    !data.length ||
+    data.length !== count ||
+    data[0][0] !== first ||
+    data.at(-1)[0] !== last ||
+    data.at(-1)[1] !== price ||
+    data.some(([d, v], i) => !Number.isFinite(v) || (i && d <= data[i - 1][0]))
+  ) {
+    dailyFiles.delete(file);
+    throw Error(file + " 与每日目录不一致");
+  }
+  if (!s.old) return data;
+  const byDate = new Map((await points(s.old)).map((pt) => [pt[0], pt]));
+  for (const pt of data) byDate.set(pt[0], pt);
+  const merged = [...byDate.values()].sort((a, b) => a[0].localeCompare(b[0]));
+  s.n = merged.length;
+  return merged;
+}
 async function getModel(model) {
   if (catalogCache.has(model)) return catalogCache.get(model);
   const promise = Promise.all(
-    Object.entries(directory[model]).map(async ([layer, path]) => {
+    Object.entries(directory[model] || {}).map(async ([layer, path]) => {
       const shard = await readJson(dataRoot + path);
       const rows = await unpack(shard.catalog);
       return rows.map(
@@ -117,7 +234,7 @@ async function getModel(model) {
         }),
       );
     }),
-  ).then((parts) => parts.flat());
+  ).then((parts) => mergeCatalog(model, parts.flat()));
   // Keep recently opened catalogs for switching back. Active panels retain their own rows.
   if (catalogCache.size >= 5)
     catalogCache.delete(catalogCache.keys().next().value);
@@ -131,6 +248,15 @@ async function getModel(model) {
 }
 async function points(s) {
   if (Array.isArray(s.offset)) return s.offset;
+  if (s.entry && !bodyCache.has(s)) {
+    bodyCache.set(
+      s,
+      dailyPoints(s).catch((error) => {
+        bodyCache.delete(s);
+        throw error;
+      }),
+    );
+  }
   if (!bodyCache.has(s)) {
     const payload = s.shard.points.slice(s.offset, s.offset + s.length);
     bodyCache.set(
@@ -157,6 +283,10 @@ function rank(a, b) {
 function title(s) {
   return s.source + " · " + s.name;
 }
+function quoteStatus(s) {
+  if (!s.status || s.end !== s.status.verified) return "";
+  return s.status.error ? "来源有缺报" : "当日已核实";
+}
 function subtitle(s) {
   return (
     s.group +
@@ -168,7 +298,8 @@ function subtitle(s) {
     s.end +
     " ｜ " +
     num(s.n) +
-    " 个观察日"
+    " 个观察日" +
+    (quoteStatus(s) ? " ｜ " + quoteStatus(s) : "")
   );
 }
 function cutoff(end) {
@@ -289,7 +420,17 @@ async function configure(p, modelChanged) {
   p.list = all.filter((s) => s.n >= 3 && s.unit === p.unit.value).sort(rank);
   p.selected = new Map();
   const seen = new Set();
-  for (const s of p.list) {
+  // Include a recent quote even when the longest histories have stopped.
+  const latest = p.list.reduce(
+    (best, s) =>
+      !best ||
+      s.end > best.end ||
+      (s.end === best.end && best.status?.error && !s.status?.error)
+        ? s
+        : best,
+    null,
+  );
+  for (const s of latest ? [latest, ...p.list] : []) {
     if (seen.has(s.source)) continue;
     p.selected.set(s.id, s);
     seen.add(s.source);
@@ -398,7 +539,10 @@ async function render(p) {
       p.failed = true;
       p.rows = [];
       plot(p);
-      p.read.textContent = "价格读取失败（" + e.message + "）";
+      p.read.replaceChildren(
+        el("span", "", "价格读取失败（" + e.message + "）"),
+        button("重试", () => render(p)),
+      );
       p.rendering = false;
       syncExport();
     }
@@ -474,7 +618,11 @@ function plot(p) {
   p.read.append(
     el("strong", "", num(recent.pt[1])),
     el("small", "", unitName(recent.s.unit)),
-    el("div", "", recent.pt[0] + " ｜ " + title(recent.s)),
+    el(
+      "div",
+      "",
+      recent.pt[0] + " ｜ " + title(recent.s) + " ｜ " + recent.s.region,
+    ),
   );
   const span = Math.max(hi - lo, hi * 0.05, 1e-6),
     order = 10 ** Math.floor(Math.log10(span / 3)),
@@ -594,7 +742,7 @@ function plot(p) {
           fill: colors[j % colors.length],
         }),
       );
-      p.tip.append(el("div", "", title(s) + "　" + pt[1]));
+      p.tip.append(el("div", "", title(s) + " · " + s.region + "　" + pt[1]));
     });
     p.tip.hidden = false;
     p.tip.style.left =
@@ -649,10 +797,18 @@ function csv(entries, filename) {
       "观察说明",
       "出处",
       "出处类型",
+      "归档路径",
+      "生效日",
+      "公告价格",
+      "配置",
+      "料号",
+      "来源最近检查日",
+      "来源最近核实日",
+      "来源最近检查异常",
     ],
   ];
   for (const { s, pts } of entries)
-    for (const [d, v, b, u] of pts)
+    for (const [d, v, b, u, raw, meta = {}] of pts)
       rows.push([
         s.model,
         s.source,
@@ -667,6 +823,14 @@ function csv(entries, filename) {
         s.bundle > 0 && !u
           ? "系列主来源（逐日原始记录见本地 Parquet）"
           : "观察记录出处",
+        raw,
+        meta.effective_date,
+        meta.announced_price,
+        meta.configuration,
+        meta.partNumber,
+        s.status?.checked,
+        s.status?.verified,
+        s.status?.error,
       ]);
   const content = rows
     .map((r) =>
@@ -699,14 +863,86 @@ for (const b of document.querySelectorAll("[data-range]"))
       c.setAttribute("aria-pressed", String(c === b));
     panels.forEach(render);
   };
+function showDaily({ series, status = {} }) {
+  const latest = (values) => values.filter(Boolean).sort().pop();
+  const checked = latest(Object.values(status).map((s) => s.checked));
+  const last = latest(series.map((s) => s.last));
+  document.querySelector("#summary").textContent =
+    "每日归档最近观察日 " +
+    (last || "未知") +
+    "　·　最近检查 " +
+    (checked || "未知") +
+    " UTC" +
+    "　·　" +
+    num(series.length) +
+    " 条每日序列　·　合计覆盖 " +
+    num(models.length) +
+    " 个型号及分类";
+  const details = document.querySelector("#feed-status");
+  const warnings = document.querySelector("#feed-warnings");
+  const names = new Map(
+    series.map((entry) => {
+      const suffix =
+        entry.source === "AWS EC2"
+          ? " · " + entry.region
+          : entry.source === "Azure"
+            ? " · " + entry.model
+            : "";
+      return [feedKey(entry), entry.source + suffix];
+    }),
+  );
+  names.set("impossible-rental", "Impossible Cloud（GPU Rental Prices）");
+  names.set("impossible-savrn", "Impossible Cloud（SAVRN 手动归档）");
+  for (const [key, state] of Object.entries(status)) {
+    const name = names.get(key) || key;
+    const verified = "核实日 " + (state.verified || "未知");
+    const dates =
+      state.verified && state.verified === state.checked
+        ? "检查并核实 " + state.checked
+        : "检查日 " + (state.checked || "未知") + " · " + verified;
+    const error = state.error || "";
+    details
+      .querySelector("div")
+      .append(el("div", "", [name, dates, error].filter(Boolean).join(" · ")));
+    if (
+      error ||
+      !state.verified ||
+      state.verified < state.checked ||
+      (state.checked !== checked && key !== "impossible-savrn")
+    ) {
+      const reason = error.startsWith("本次抓取失败")
+        ? "抓取失败"
+        : error || "未更新";
+      warnings.append(el("div", "", name + " · " + reason + " · " + verified));
+    }
+  }
+  details.hidden = !Object.keys(status).length;
+}
 async function init() {
-  const index = await readJson(dataRoot + "index.json");
+  const [index, daily] = await Promise.all([
+    readJson(dataRoot + "index.json"),
+    readJson("data/gpu-rent.json").catch((error) => {
+      document.querySelector("#feed-warnings").append(
+        el(
+          "span",
+          "",
+          "每日目录读取失败，仅展示历史归档（" + error.message + "）",
+        ),
+        button("重新加载", () => location.reload()),
+      );
+    }),
+  ]);
   directory = index.models;
   info = { ...index.summary, gaps: index.gaps };
-  models = Object.keys(directory).sort((a, b) =>
-    a.localeCompare(b, "en", { numeric: true }),
-  );
-  document.querySelector("#archive-count").textContent = " " + info.archiveSources + " 个";
+  if (daily) indexDaily(daily);
+  models = [
+    ...new Set([...Object.keys(directory), ...dailyModels.keys()]),
+  ].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+  if (daily) showDaily(daily);
+  else
+    document.querySelector("#summary").textContent = "历史归档截至 " + info.end;
+  document.querySelector("#archive-count").textContent =
+    " " + info.archiveSources + " 个";
   showSources(index.sources);
   const shortModel = selector(
       "报价表型号",
@@ -735,6 +971,13 @@ async function init() {
     let list;
     try {
       list = (await getModel(shortModel.value)).filter((s) => s.n <= 2);
+      await Promise.all(
+        list
+          .filter((s) => s.entry)
+          .map(async (s) => {
+            s.offset = await points(s);
+          }),
+      );
     } catch (e) {
       if (revision === shortRevision)
         host.replaceChildren(
@@ -779,6 +1022,8 @@ async function init() {
         ].entries())
           row.append(el("td", n === 3 ? "num" : "", t));
         row.title = b || s.basis;
+        if (quoteStatus(s))
+          row.firstChild.append(el("div", "muted", quoteStatus(s)));
         if (s.source === "SemiAnalysis 11 月快报" && s.name.includes("SpaceX"))
           row.firstChild.append(el("div", "muted", row.title));
         body.append(row);
@@ -794,7 +1039,8 @@ async function init() {
   document
     .querySelector("#shortFilters")
     .append(shortModel, shortUnit, shortSearch, shortExport);
-  document.querySelector("#summary").textContent =
+  document.querySelector("#history-summary").textContent =
+    "历史归档含 " +
     num(info.sources) +
     " 个来源　·　" +
     info.start +
@@ -807,7 +1053,8 @@ async function init() {
     " 条序列　·　" +
     num(info.points) +
     " 个价格观察" +
-    (info.syncedAt ? "　·　同步于 " + info.syncedAt : "");
+    (info.syncedAt ? "　·　归档时间 " + info.syncedAt : "") +
+    "。图表和导出合并每日归档，同一报价在同一天只保留每日归档的记录。";
   await Promise.all([
     makePanel("B300"),
     makePanel("H100"),
@@ -823,7 +1070,7 @@ function showSources(rows) {
   for (const [name, series] of sources)
     host.append(el("div", "", name + " · " + num(series) + " 条序列"));
   document.querySelector("#source-summary").textContent =
-    "查看全部 " + sources.size + " 个来源及序列数";
+    "查看历史归档的 " + sources.size + " 个来源及序列数";
 }
 async function loadContracts() {
   const status = document.querySelector("#deal-status"),

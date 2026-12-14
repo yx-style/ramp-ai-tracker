@@ -6,7 +6,7 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="style.css?v=7" />
     <link rel="stylesheet" href="gpu-rent-all.css" />
-    <script src="gpu-rent-all.js" defer></script>
+    <script src="gpu-rent-all.js?v=2" defer></script>
     <title>GPU 租价汇总</title>
   </head>
   <body>
@@ -34,6 +34,11 @@
           比较 SemiAnalysis 公开仪表盘与 11 月快报、Compute Desk、Silicon Data、Ornn OCPI、CCIR 和中金 Excel 的报价，叠加 Price of Compute、Ramp／Wayback 全部云厂商、Nebius／06.ai 及<span id="archive-count"></span>外部历史归档的走势。
         </p>
         <p class="meta" id="summary" role="status">正在读取型号目录…</p>
+        <div id="feed-warnings" role="status"></div>
+        <details id="feed-status" hidden>
+          <summary>查看各来源的检查日与核实日（UTC）</summary>
+          <div class="meta"></div>
+        </details>
       </header>
       <section id="charts" aria-label="走势对比">
         <div class="toolbar">
@@ -50,6 +55,7 @@
           时间窗口截至各图所选序列的最近观察日。悬停、轻触或用方向键查看价格。相邻观察超过
           45
           天，或来源明确标为售罄、缺价时，图上留白。月份和半年期合约按期初定位。
+          来源核实日只表示该来源最近一次通过检查的日期。每条报价保留实际观察日。
         </p>
       </section>
       <section class="card sheet">
@@ -83,6 +89,7 @@
       </section>
       <section class="card method" id="sources">
         <h2>数据来源</h2>
+        <p id="history-summary" class="meta"></p>
         <p>
           云厂商报价覆盖 Ramp 跟踪的全部厂商、Wayback 历史快照及
           Nebius／06.ai。跨厂商历史中位数来自
@@ -102,7 +109,7 @@
             采集，本站筛选同一欧盟
             SKU，保留候补、起价、合同条件和采集日期。DigitalOcean MI350X
             的部分历史观察也取自该项目的固定版本日档，按实例型号和实际采集日去重。SAVRN
-            的两项 11 月核查取自
+            的单节点 8 卡预留报价取自
             <a href="https://savrn.com/ai-index/pricing/gpus/mi355x"
               >SAVRN GPU Cloud Prices</a
             >，上游为 Impossible
@@ -131,7 +138,7 @@
       <section class="card">
         <h2>下载数据</h2>
         <p>
-          <a href="data/gpu-rent-all/index.json" download>全库分片目录 JSON</a
+          <a href="data/gpu-rent-all/index.json" download>历史分片目录 JSON</a
           >　<a href="data/gpu-rent.csv" download>Ramp 报价 CSV</a>　<a
             href="data/gpu-rent.json"
             download

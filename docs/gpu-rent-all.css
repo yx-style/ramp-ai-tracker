@@ -10,6 +10,15 @@ main.wrap {
 .dek {
   font-size: 16px;
 }
+#feed-warnings,
+#feed-status {
+  margin-top: 6px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#feed-warnings {
+  color: var(--accent-text);
+}
 button,
 input,
 select {

@@ -10,7 +10,11 @@ from build_nebius import rate_rows
 
 UNSPECIFIED = "价目表未分地区"
 OD, SPOT, RESERVED = "按需挂牌", "可中断挂牌", "预留挂牌"
-MODEL = re.compile(r"\b(GB[23]00|GH200|[ABH][123]00T?|MI\d{3}X|RTX PRO 6000|Quadro RTX 6000|RTX [46]000 Ada|RTX A6000|A6000|V100|A10|L40S?)\b", re.I)
+MODEL = re.compile(r"\b(GB[23]00|GH200|[ABH][123]00T?|MI\d{3}X|RTX PRO (?:4500|6000)|Quadro RTX 6000|RTX [46]000 Ada|RTX A6000|A6000|V100|A10|L40S?)\b", re.I)
+
+
+class PriceSourceError(ValueError):
+    """Only fixed messages and validated dates or status codes may be published."""
 
 
 def model_of(name):
@@ -74,11 +78,20 @@ def coreweave_name(row, name):
 
 
 def coreweave(body):
-    for table in html(body).select(".gpu-pricing"):
+    tables = [t for t in html(body).select(".gpu-pricing") if t.select_one(".kubernetes-gpu-pricing")]
+    for table in tables:
         heading = table.parent.get_text("|", strip=True).split("|")[0]
         region = {"REGION: NORTH AMERICA": "北美", "REGION: EUROPE": "欧洲"}.get(heading)
-        if not region or not table.select_one(".kubernetes-gpu-pricing"):
-            continue
+        # The new single GPU table has no regional label. Never extend either
+        # legacy regional series with its prices, or count inference as spot.
+        if not region:
+            headers = [c.get_text(" ", strip=True) for c in table.select(".table-v2-header .table-v2-cell")]
+            if len(tables) != 1 or heading != "GPU Model" or headers[:8] != [
+                "GPU Model", "GPU Count", "VRAM (GB)", "vCPUs", "System RAM (GB)", "Local Storage (TB)",
+                "On-Demand Price (Per Hour)", "Spot Price (Per Hour)"
+            ]:
+                raise PriceSourceError("CoreWeave GPU 表的地区或计价列无法确认")
+            region = UNSPECIFIED
         for row in table.select(".table-grid"):
             cells = row.select(":scope > .table-v2-cell")
             if not row.select_one(".table-model-name") or len(cells) < 7:
@@ -208,12 +221,18 @@ def digitalocean(body):
 
 
 def verda(body):
-    tables = [table_rows(t) for t in html(body).select("table")]
-    discounts, = [r[1:] for r in tables if r[0] == ["Commitment", "Discount"]]
-    for rows in tables:
-        if rows[0] != ["Hardware", "CPUs", "RAM", "GPU VRAM", "Price", "Spot price"] or not rows[1][0].startswith("1x GB300"):
+    tables = [(t, table_rows(t)) for t in html(body).select("table")]
+    discounts, = [r[1:] for _, r in tables if r and r[0] == ["Commitment", "Discount"]]
+    for table, rows in tables:
+        if not rows or rows[0] != ["Hardware", "CPUs", "RAM", "GPU VRAM", "Price", "Spot price"]:
+            continue
+        # Confidential computing and serverless have the same columns.
+        heading = table.find_previous(["h2", "h3", "h4"])
+        if not heading or heading.get_text(strip=True) != "On-demand":
             continue
         for name, cpus, ram, _, listed, spot in rows[1:]:
+            if not name.startswith("1x ") or not model_of(name):
+                raise PriceSourceError("Verda 价目表含未识别的单卡实例")
             product = f"{name} · {cpus} vCPU / {ram} RAM"
             value = amount(listed)
             yield rate(product, value)
@@ -308,19 +327,33 @@ def capacity_blocks(body, term="1–182 天，按可订档期"):
             yield rate(sku, float(price[1]), "容量预订挂牌", term, region, "原表每加速器有效时价。", model)
 
 
-def impossible_savrn(body):
-    # Reduced facts from the licensed dataset. No HTML or branding is redistributed.
+def savrn_facts(body):
+    # Keep only the tracked offer and approved fields, including on mixed-file imports.
+    fields = ("sku", "gpus", "nodes", "region", "months", "usd_per_gpu_hour", "observed_date", "source")
     for item in json.loads(body):
-        if item["sku"] == "342-MI355X" and item["region"] == "EU" and item["gpus"] == 8 and item["nodes"] == 1:
-            yield dict(rate("342-MI355X · 1 节点 8 张", item["usd_per_gpu_hour"], RESERVED,
-                            f'{item["months"]} 个月', "欧盟", "SAVRN 核对的厂商报价。", "MI355X"),
-                       observed_date=item["observed_date"])
+        if (item["sku"] == "342-MI355X" and item["region"] == "EU" and item["gpus"] == 8
+                and item["nodes"] == 1 and item["months"] in (12, 24)
+                and item["source"] == "https://console.impossiblecloud.com/api/gpu/offers"):
+            yield {k: item[k] for k in fields}
+
+
+def impossible_savrn(body):
+    for item in savrn_facts(body):
+        yield dict(rate("342-MI355X · 1 节点 8 张", item["usd_per_gpu_hour"], RESERVED,
+                        f'{item["months"]} 个月', "欧盟", "SAVRN 核对的厂商报价。", "MI355X"),
+                   observed_date=item["observed_date"])
 
 
 def rental_facts(body):
     data = json.loads(body)
     if isinstance(data, list):
         return data
+    provider = data.get("providers", {}).get("impossiblecloud", {})
+    if (provider.get("stale") or provider.get("ok") is False
+            or "impossiblecloud" in data.get("meta", {}).get("stale_providers", [])):
+        if "GPU cards missing" in str(provider.get("error", "")):
+            raise PriceSourceError("上游未找到 GPU 报价卡片，数据已过期")
+        raise PriceSourceError("上游未核实 Impossible Cloud 报价，数据已过期")
     facts = []
     for offer in data["offers"]:
         if (offer.get("provider") != "impossiblecloud" or offer.get("gpu") != "mi355x"
@@ -345,7 +378,16 @@ def rental_facts(body):
                           usd_per_gpu_hour=offer["usd_hr"], fetched_at=offer["fetched_at"],
                           waitlist=waitlist, starting_at=starting, source=offer["source_url"],
                           **({"minimum_months": 24} if waitlist else {})))
+    if not facts:
+        raise PriceSourceError("GPU Rental Prices 缺少欧盟 342-MI355X 单节点 8 卡的有效预留报价")
     return facts
+
+
+def rental_day(fetched_at):
+    observed = datetime.fromisoformat(fetched_at.replace("Z", "+00:00"))
+    if observed.tzinfo is None:
+        raise PriceSourceError("GPU Rental Prices 采集时间缺少时区")
+    return observed.astimezone(timezone.utc).date().isoformat()
 
 
 def impossible_rental(body):
@@ -356,10 +398,9 @@ def impossible_rental(body):
             kind, term, note = RESERVED, f'{item["months"]} 个月', "GPU Rental Prices 核对的普通预留挂牌。"
         elif not (item["waitlist"] and item["starting_at"]):
             continue
-        observed = datetime.fromisoformat(item["fetched_at"].replace("Z", "+00:00")).astimezone(timezone.utc)
         yield dict(rate("342-MI355X · 1 节点 8 张", item["usd_per_gpu_hour"], kind,
                         term, "欧盟", note, "MI355X"),
-                   observed_date=observed.date().isoformat())
+                   observed_date=rental_day(item["fetched_at"]))
 
 
 AZURE_SKUS = {"Standard_ND96isr_H100_v5": ("H100", 8), "Standard_ND128isr_NDR_GB200_v6": ("GB200", 4)}

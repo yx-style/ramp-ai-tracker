@@ -42,9 +42,13 @@ python scripts/build_gpu_rent.py
 python -m unittest discover -s tests -v
 ```
 
+页面先读取 `docs/data/gpu-rent-all/index.json` 中的历史目录和 `docs/data/gpu-rent.json` 中的每日目录，再按需加载所选型号的历史与每日报价。型号、来源、产品、口径、租期、地区和单位一致时，按观察日合并，同日优先采用每日归档。走势图与所选 CSV 共用合并结果。页面分别显示每日观察日、来源核实日和历史归档日期。
+
+CoreWeave 合并地区价表后，新增的报价列为“价目表未分地区”，原北美及欧洲序列保留各自最后的观察日。Verda 只采用按需表中的普通实例，按原表折扣另算预留价。
+
 每个自动来源单独检查 robots.txt、下载并验证报价。同日重试保留已经确认的记录。缺报时，原有报价保留上次观察日期，检查状态记录当次结果。大多数来源按 UTC 日期和内容摘要在 `data/gpu-rent/<来源>/raw/` 保存 gzip 快照。Oracle 仅归档每个观察日的美元报价、料号及来源链接。AWS 旧版区域 CSV 保留表头和选定实例的原始行，导出数据附有源文件地址。
 
-Impossible Cloud 的普通预留挂牌和候补起价分别计数。GPU Rental Prices 出现同一欧盟 SKU 的普通预留挂牌时，日更按实际采集日归档。SAVRN 的普通报价通过获许可的文件手工导入。
+Impossible Cloud 的普通预留挂牌和候补起价分别计数。GPU Rental Prices 出现同一欧盟 SKU 的普通预留挂牌时，日更按实际采集日归档。若上游将厂商标记为过期，保留最近核实值。SAVRN 的普通报价通过获许可的文件手工导入。使用 `python scripts/build_gpu_rent.py --savrn-file <JSON文件路径>` 导入当日 UTC 核实的记录，字段见 `scripts/gpu_rent_sources.py` 中的 `savrn_facts`。
 
 Nebius 任务用本次日线重建并验证 GPU 导出，两者一起提交。打包 Pages 时，工作流对照线上版本。首次发布或 GPU 文件有变化时，工作流在打包前重新核对合约、CSV、目录和分片。
 

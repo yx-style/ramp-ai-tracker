@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 from protego import Protego
 
 from build_nebius import encode, publish, warn
-from gpu_rent_sources import FEEDS, rental_facts
+from gpu_rent_sources import FEEDS, UNSPECIFIED, PriceSourceError, rental_day, rental_facts, savrn_facts
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/gpu-rent"
@@ -47,21 +47,21 @@ def robots(host):
         if status not in (301, 302, 303, 307, 308):
             break
         if hop == 5 or urlsplit(redirect).scheme != "https":
-            raise ValueError("robots.txt 重定向超限或目标非 HTTPS")
+            raise PriceSourceError("robots.txt 重定向超限或目标非 HTTPS")
         url = redirect
     if status in (404, 410) or (status == 403 and host in PRICE_HOSTS and urlsplit(url).netloc == host):
         return Protego.parse("")
     if status != 200:
-        raise ValueError(f"robots.txt HTTP {status}")
+        raise PriceSourceError(f"robots.txt HTTP {status}")
     return Protego.parse(body.decode("utf-8", errors="replace"))
 
 
 def download(url):
     if not robots(urlsplit(url).netloc).can_fetch(url, "RampGpuTracker"):
-        raise ValueError("robots.txt 禁止自动抓取")
+        raise PriceSourceError("robots.txt 禁止自动抓取")
     body, status, _ = request(url)
     if status != 200:
-        raise ValueError(f"价格源 HTTP {status}")
+        raise PriceSourceError(f"价格源 HTTP {status}")
     return gzip.decompress(body) if body.startswith(b"\x1f\x8b") else body
 
 
@@ -69,10 +69,9 @@ def archive(feed, body, day):
     if feed == "oracle":
         return ""
     elif feed == "impossible-rental":
-        body = encode([r for r in rental_facts(body) if r["fetched_at"][:10] == day])
+        body = encode([r for r in rental_facts(body) if rental_day(r["fetched_at"]) == day])
     elif feed == "impossible-savrn":
-        fields = ("sku", "gpus", "nodes", "region", "months", "usd_per_gpu_hour", "observed_date", "source")
-        body = encode([{k: r[k] for k in fields} for r in json.loads(body) if r["observed_date"] == day])
+        body = encode([r for r in savrn_facts(body) if r["observed_date"] == day])
     digest = hashlib.sha256(body).hexdigest()
     path = DATA / feed / "raw" / (day + "_" + digest[:16] + ".gz")
     if not path.exists():
@@ -92,7 +91,7 @@ def verify(rows):
             raise ValueError(f"报价缺失、无效或重复：{key}")
         seen.add(key)
     if not rows:
-        raise ValueError("未找到有效的 GPU 报价")
+        raise PriceSourceError("未找到有效的 GPU 报价")
 
 
 def history_rows():
@@ -211,7 +210,7 @@ def refresh(feed, day, previous=None, *, body=None):
     candidates = list(parse(body))
     rows = [r for r in candidates if r.get("observed_date", day) == day]
     if candidates and not rows:
-        raise ValueError("第三方价格表尚未核实当日读数")
+        raise PriceSourceError("第三方价格表无当日核实的报价")
     verify(rows)
     path = DATA / feed / "observations.json"
     dates = read_observations(feed, previous if previous is not None else published_daily_rows().get(feed, {}))
@@ -343,9 +342,37 @@ def export():
             path.unlink()
 
 
+def public_reason(exc):
+    if isinstance(exc, PriceSourceError):
+        return str(exc)
+    if isinstance(exc, subprocess.CalledProcessError):
+        return f"下载失败，curl 退出码 {exc.returncode}"
+    if isinstance(exc, OSError):
+        return "报价文件读写失败"
+    if isinstance(exc, json.JSONDecodeError):
+        return "报价文件不是有效的 JSON"
+    return "报价字段或格式未通过校验"
+
+
+def failure_status(feed, today, reason, previous):
+    # The vendor-wide last_verified field can refer to a different SKU.
+    # Only an archived or previously published quote verifies this feed.
+    try:
+        dates = read_observations(feed)
+    except (OSError, ValueError, KeyError, TypeError):
+        dates = {}
+    verified = max(dates.keys() | previous.keys(), default=None)
+    result = {"checked": today, "error": reason}
+    if verified:
+        result["verified"] = verified
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--export-only", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--export-only", action="store_true")
+    mode.add_argument("--savrn-file", type=Path, help="导入获许可的 SAVRN JSON 报价文件，仅采纳当日 UTC 核实的记录")
     args = parser.parse_args()
     failed = 0
     if not args.export_only:
@@ -354,22 +381,36 @@ def main():
         status = read_json(path, {})
         previous = published_daily_rows()
         for feed in FEEDS:
-            if feed in ARCHIVE_ONLY:
+            baseline = previous.get(feed, {})
+            if feed in ARCHIVE_ONLY and not args.savrn_file:
+                reason = "手工归档，尚未导入当日许可文件"
+                entry = failure_status(feed, today, reason, baseline)
+                # Only the local archive was checked. A retry must not undo a
+                # successful manual import or claim another website visit.
+                if entry.get("verified") != today:
+                    entry["checked"] = status.get(feed, {}).get("checked") or entry.get("verified")
+                    status[feed] = entry
+                    warn(f"{feed}：{entry['error']}")
                 continue
             try:
-                missing = refresh(feed, today, previous.get(feed, {}))
+                if feed in ARCHIVE_ONLY:
+                    missing = refresh(feed, today, baseline, body=args.savrn_file.read_bytes())
+                else:
+                    missing = refresh(feed, today, baseline)
                 status[feed] = {"checked": today, "verified": today}
                 if missing:
                     message = f"{missing} 条旧报价本次未返回，已保留原观察日期"
+                    if feed == "coreweave" and {r["region"] for r in read_observations(feed)[today]} == {UNSPECIFIED}:
+                        message = f"新版价目表未分地区，北美和欧洲的旧报价保留原核实日（本次缺 {missing} 条）"
                     status[feed]["error"] = message
                     warn(f"{feed}：{message}")
             except Exception as exc:
-                failed += 1
+                failed += int(feed not in ARCHIVE_ONLY)
+                status[feed] = failure_status(feed, today, public_reason(exc), baseline)
                 warn(f"{feed}：{exc}")
-                status.setdefault(feed, {}).update(checked=today, error="本次抓取失败，沿用最近核实值")
         publish(path, encode(status))
     export()
-    if failed == len(FEEDS.keys() - ARCHIVE_ONLY):
+    if failed and failed == len(FEEDS.keys() - ARCHIVE_ONLY):
         warn("本轮所有来源抓取失败，已更新检查状态并保留历史价格")
     return 0
 

@@ -496,6 +496,91 @@ assert.match(observationLabel(two), /4 次观察 · 2026-01-01 至 2026-01-04/);
         self.assertEqual(droplet_config(fields), {"configuration": "Boot Disk 500 GiB / Scratch Disk 1 TiB"})
         self.assertNotIn("Scratch Disk Transfer", (builder.PUBLIC / "gpu-rent.csv").read_text())
 
+    def test_coreweave_single_gpu_table_preserves_regional_history(self):
+        name = "coreweave"
+        cells = lambda values: "".join(f'<div class="table-v2-cell">{v}</div>' for v in values)
+        headers = cells(["GPU Model", "GPU Count", "VRAM (GB)", "vCPUs", "System RAM (GB)",
+                         "Local Storage (TB)", "On-Demand Price (Per Hour)", "Spot Price (Per Hour)"])
+        config = cells(['<h3 class="table-model-name">NVIDIA GB300 NVL72</h3>', "4^1", "279",
+                        "144", "960", "61.44", "Contact sales", "$30.76", "$100"])
+        body = f"""<section><div class="gpu-pricing"><div class="table-v2-header">{headers}</div>
+            <div class="kubernetes-gpu-pricing"><div class="table-grid">{config}
+            <div class="instance-price"><span class="item-value">Contact sales</span></div>
+            <div class="spot-price"><span class="item-value">$30.76</span></div>
+            <div class="inference-price"><span class="item-value">$100</span></div>
+            </div></div></div></section>""".encode()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with patch.object(builder, "ROOT", root), patch.object(builder, "DATA", root / "data"), \
+                    patch.object(builder, "PUBLIC", root / "public"), patch.dict(FEEDS, {name: FEEDS[name]}, clear=True), \
+                    patch.object(builder, "export"), patch.object(sys, "argv", ["build"]):
+                builder.refresh(name, "2025-01-01", body=body.replace(b"<section>", b"<section>REGION: EUROPE"))
+                with patch.object(builder, "download", return_value=body):
+                    builder.main()
+                status = builder.read_json(builder.DATA / "status.json", {})[name]
+                self.assertIn("未分地区", status["error"])
+                dates = builder.read_observations(name)
+                self.assertEqual(dates["2025-01-01"][0]["region"], "欧洲")
+                row, = dates[status["verified"]]
+                self.assertEqual((row["price"], row["kind"], row["region"]), (7.69, "可中断挂牌", "价目表未分地区"))
+                with self.assertRaisesRegex(ValueError, "计价列"):
+                    list(FEEDS[name][2](body.replace(b"Spot Price", b"Inference Price")))
+
+    def test_verda_rtx_pro_4500_and_on_demand_table(self):
+        table = """<table><tr><th>Hardware</th><th>CPUs</th><th>RAM</th><th>GPU VRAM</th>
+            <th>Price</th><th>Spot price</th></tr><tr><td>1x RTX PRO 4500 32GB</td>
+            <td>14</td><td>40 GB</td><td>32 GB</td><td>$1.000/h</td><td>$0.5000/h</td></tr></table>"""
+        body = f"""<h3>On-demand</h3>{table}<h3>Confidential computing</h3>{table}
+            <h3>Serverless containers</h3>{table}<table><tr><th>Commitment</th><th>Discount</th></tr>
+            <tr><td>2 years</td><td>25% off on-demand</td></tr></table>""".encode()
+        rows = list(FEEDS["verda"][2](body))
+        builder.verify(rows)
+        self.assertEqual({r["model"] for r in rows}, {"RTX PRO 4500"})
+        self.assertEqual([r["price"] for r in rows], [1, .5, .75])
+
+    def test_impossible_stale_provider_manual_file_and_public_errors(self):
+        rental, savrn = "impossible-rental", "impossible-savrn"
+        today = "2099-01-01"
+        stale = {"providers": {"impossiblecloud": {"stale": True, "last_verified": today,
+                  "error": "GPU cards missing /private/test"}}, "offers": [
+                  dict(provider="impossiblecloud", gpu="mi355x", instance="mi355x-8gpu-342-mi355x",
+                       region="EU", kind="reserved", commitment={"months": 12}, usd_hr=10,
+                       source_url="https://example.org", fetched_at=today + "T00:00:00Z")]}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            feeds = {name: FEEDS[name] for name in (rental, savrn)}
+            for name in feeds:
+                shutil.copytree(builder.DATA / name, root / "data" / name)
+            with patch.object(builder, "ROOT", root), patch.object(builder, "DATA", root / "data"), \
+                    patch.object(builder, "PUBLIC", root / "public"), patch.dict(FEEDS, feeds, clear=True), \
+                    patch.object(builder, "download", return_value=builder.encode(stale)) as download, \
+                    patch.object(builder, "export"), patch.object(sys, "argv", ["build"]):
+                previous = {name: builder.read_observations(name) for name in feeds}
+                with patch.object(builder, "datetime", wraps=builder.datetime) as clock:
+                    clock.now.return_value = builder.datetime.fromisoformat("2099-01-01T00:00:00+00:00")
+                    builder.main()
+                    download.assert_called_once_with(feeds[rental][1])
+                    status = builder.read_json(builder.DATA / "status.json", {})
+                    self.assertIn("数据已过期", status[rental]["error"])
+                    self.assertNotIn("/private", status[rental]["error"])
+                    self.assertIn("许可文件", status[savrn]["error"])
+                    for name in feeds:
+                        self.assertEqual(status[name]["verified"], max(previous[name]))
+                        self.assertEqual(previous[name], builder.read_observations(name))
+                    path = root / "licensed.json"
+                    fact = dict(sku="342-MI355X", nodes=1, gpus=8, region="EU", months=24, usd_per_gpu_hour=6,
+                                source="https://console.impossiblecloud.com/api/gpu/offers", observed_date="2099-01-01")
+                    path.write_bytes(builder.encode([fact, dict(fact, sku="other")]))
+                    with patch.object(sys, "argv", ["build", "--savrn-file", str(path)]):
+                        builder.main()
+                    builder.main()
+                    status = builder.read_json(builder.DATA / "status.json", {})
+                    self.assertEqual(status[savrn]["verified"], "2099-01-01")
+                    row, = builder.read_observations(savrn)["2099-01-01"]
+                    self.assertEqual(json.loads(gzip.decompress((root / row["raw"]).read_bytes())), [fact])
+        for exc in (ValueError("/private/test"), FileNotFoundError("/private/test")):
+            self.assertNotIn("/private", builder.public_reason(exc))
+
     def test_impossible_rental_accepts_ordinary_rates_and_separates_waitlists(self):
         from gpu_rent_sources import impossible_rental
         base = dict(provider="impossiblecloud", gpu="mi355x", kind="reserved", region="EU",
