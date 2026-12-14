@@ -1181,6 +1181,7 @@ sku-e00k58wq19wjszct65fwm,B200,me-west1,gpu-b200-sxm-a,2026-12-14T11:00:00Z,4.12
 sku-e00k58wq19wjszct65fwm,B200,me-west1,gpu-b200-sxm-a,2026-12-14T12:00:00Z,4.072
 sku-e00k58wq19wjszct65fwm,B200,me-west1,gpu-b200-sxm-a,2026-12-14T13:00:00Z,4.094
 sku-e00k58wq19wjszct65fwm,B200,me-west1,gpu-b200-sxm-a,2026-12-14T14:00:00Z,4.322
+sku-e00k58wq19wjszct65fwm,B200,me-west1,gpu-b200-sxm-a,2026-12-14T15:00:00Z,4.367
 sku-e00fjjc4gwdx48pck9b46,B200,us-central1,gpu-b200-sxm,2026-10-26T09:00:00Z,3.8
 sku-e00fjjc4gwdx48pck9b46,B200,us-central1,gpu-b200-sxm,2026-10-26T10:00:00Z,4.05
 sku-e00fjjc4gwdx48pck9b46,B200,us-central1,gpu-b200-sxm,2026-10-26T11:00:00Z,4.35
@@ -2363,6 +2364,7 @@ sku-e00fjjc4gwdx48pck9b46,B200,us-central1,gpu-b200-sxm,2026-12-14T11:00:00Z,3.2
 sku-e00fjjc4gwdx48pck9b46,B200,us-central1,gpu-b200-sxm,2026-12-14T12:00:00Z,3.2175
 sku-e00fjjc4gwdx48pck9b46,B200,us-central1,gpu-b200-sxm,2026-12-14T13:00:00Z,3.198
 sku-e00fjjc4gwdx48pck9b46,B200,us-central1,gpu-b200-sxm,2026-12-14T14:00:00Z,3.198
+sku-e00fjjc4gwdx48pck9b46,B200,us-central1,gpu-b200-sxm,2026-12-14T15:00:00Z,3.198
 sku-e00vd4x28cozliwb6g4vh,B300,eu-west2,gpu-b300-sxm,2026-10-26T09:00:00Z,9.19
 sku-e00vd4x28cozliwb6g4vh,B300,eu-west2,gpu-b300-sxm,2026-10-26T10:00:00Z,9.49
 sku-e00vd4x28cozliwb6g4vh,B300,eu-west2,gpu-b300-sxm,2026-10-26T11:00:00Z,9.49
@@ -3545,6 +3547,7 @@ sku-e00vd4x28cozliwb6g4vh,B300,eu-west2,gpu-b300-sxm,2026-12-14T11:00:00Z,6.0605
 sku-e00vd4x28cozliwb6g4vh,B300,eu-west2,gpu-b300-sxm,2026-12-14T12:00:00Z,6.0245
 sku-e00vd4x28cozliwb6g4vh,B300,eu-west2,gpu-b300-sxm,2026-12-14T13:00:00Z,6.006
 sku-e00vd4x28cozliwb6g4vh,B300,eu-west2,gpu-b300-sxm,2026-12-14T14:00:00Z,6.2215
+sku-e00vd4x28cozliwb6g4vh,B300,eu-west2,gpu-b300-sxm,2026-12-14T15:00:00Z,6.5375
 sku-e00fmto201j24eyp0841g,B300,uk-south1,gpu-b300-sxm,2026-10-26T09:00:00Z,2.95
 sku-e00fmto201j24eyp0841g,B300,uk-south1,gpu-b300-sxm,2026-10-26T10:00:00Z,2.5
 sku-e00fmto201j24eyp0841g,B300,uk-south1,gpu-b300-sxm,2026-10-26T11:00:00Z,2.05
@@ -4727,6 +4730,7 @@ sku-e00fmto201j24eyp0841g,B300,uk-south1,gpu-b300-sxm,2026-12-14T11:00:00Z,6.730
 sku-e00fmto201j24eyp0841g,B300,uk-south1,gpu-b300-sxm,2026-12-14T12:00:00Z,6.696
 sku-e00fmto201j24eyp0841g,B300,uk-south1,gpu-b300-sxm,2026-12-14T13:00:00Z,6.679
 sku-e00fmto201j24eyp0841g,B300,uk-south1,gpu-b300-sxm,2026-12-14T14:00:00Z,6.6435
+sku-e00fmto201j24eyp0841g,B300,uk-south1,gpu-b300-sxm,2026-12-14T15:00:00Z,6.625
 sku-e00hfg6dlxtt9ji6fqo9u,B300,us-north1,gpu-b300-sxm,2026-10-26T09:00:00Z,0.99
 sku-e00hfg6dlxtt9ji6fqo9u,B300,us-north1,gpu-b300-sxm,2026-10-26T10:00:00Z,0.99
 sku-e00hfg6dlxtt9ji6fqo9u,B300,us-north1,gpu-b300-sxm,2026-10-26T11:00:00Z,0.99
@@ -5909,6 +5913,7 @@ sku-e00hfg6dlxtt9ji6fqo9u,B300,us-north1,gpu-b300-sxm,2026-12-14T11:00:00Z,8.700
 sku-e00hfg6dlxtt9ji6fqo9u,B300,us-north1,gpu-b300-sxm,2026-12-14T12:00:00Z,8.5185
 sku-e00hfg6dlxtt9ji6fqo9u,B300,us-north1,gpu-b300-sxm,2026-12-14T13:00:00Z,8.4065
 sku-e00hfg6dlxtt9ji6fqo9u,B300,us-north1,gpu-b300-sxm,2026-12-14T14:00:00Z,8.3065
+sku-e00hfg6dlxtt9ji6fqo9u,B300,us-north1,gpu-b300-sxm,2026-12-14T15:00:00Z,8.257333333
 sku-e00ljkedv5qtbwhikuoct,H100,eu-north1,gpu-h100-sxm,2026-10-26T09:00:00Z,0.95
 sku-e00ljkedv5qtbwhikuoct,H100,eu-north1,gpu-h100-sxm,2026-10-26T10:00:00Z,0.95
 sku-e00ljkedv5qtbwhikuoct,H100,eu-north1,gpu-h100-sxm,2026-10-26T11:00:00Z,0.95
@@ -7091,6 +7096,7 @@ sku-e00ljkedv5qtbwhikuoct,H100,eu-north1,gpu-h100-sxm,2026-12-14T11:00:00Z,2.059
 sku-e00ljkedv5qtbwhikuoct,H100,eu-north1,gpu-h100-sxm,2026-12-14T12:00:00Z,2.121
 sku-e00ljkedv5qtbwhikuoct,H100,eu-north1,gpu-h100-sxm,2026-12-14T13:00:00Z,2.245333333
 sku-e00ljkedv5qtbwhikuoct,H100,eu-north1,gpu-h100-sxm,2026-12-14T14:00:00Z,2.3
+sku-e00ljkedv5qtbwhikuoct,H100,eu-north1,gpu-h100-sxm,2026-12-14T15:00:00Z,2.3
 sku-e00agrh84hf7fwlrgsfsv,H200,eu-north1,gpu-h200-sxm,2026-10-26T09:00:00Z,1.25
 sku-e00agrh84hf7fwlrgsfsv,H200,eu-north1,gpu-h200-sxm,2026-10-26T10:00:00Z,1.25
 sku-e00agrh84hf7fwlrgsfsv,H200,eu-north1,gpu-h200-sxm,2026-10-26T11:00:00Z,1.4
@@ -8273,6 +8279,7 @@ sku-e00agrh84hf7fwlrgsfsv,H200,eu-north1,gpu-h200-sxm,2026-12-14T11:00:00Z,2.334
 sku-e00agrh84hf7fwlrgsfsv,H200,eu-north1,gpu-h200-sxm,2026-12-14T12:00:00Z,2.3625
 sku-e00agrh84hf7fwlrgsfsv,H200,eu-north1,gpu-h200-sxm,2026-12-14T13:00:00Z,2.4025
 sku-e00agrh84hf7fwlrgsfsv,H200,eu-north1,gpu-h200-sxm,2026-12-14T14:00:00Z,2.4095
+sku-e00agrh84hf7fwlrgsfsv,H200,eu-north1,gpu-h200-sxm,2026-12-14T15:00:00Z,2.454666667
 sku-e00l6fc62duwaorcm7u4l,H200,eu-north2,gpu-h200-sxm,2026-10-26T09:00:00Z,0.79
 sku-e00l6fc62duwaorcm7u4l,H200,eu-north2,gpu-h200-sxm,2026-10-26T10:00:00Z,0.79
 sku-e00l6fc62duwaorcm7u4l,H200,eu-north2,gpu-h200-sxm,2026-10-26T11:00:00Z,0.79
@@ -9455,6 +9462,7 @@ sku-e00l6fc62duwaorcm7u4l,H200,eu-north2,gpu-h200-sxm,2026-12-14T11:00:00Z,2.118
 sku-e00l6fc62duwaorcm7u4l,H200,eu-north2,gpu-h200-sxm,2026-12-14T12:00:00Z,2.052333333
 sku-e00l6fc62duwaorcm7u4l,H200,eu-north2,gpu-h200-sxm,2026-12-14T13:00:00Z,1.995
 sku-e00l6fc62duwaorcm7u4l,H200,eu-north2,gpu-h200-sxm,2026-12-14T14:00:00Z,2.054
+sku-e00l6fc62duwaorcm7u4l,H200,eu-north2,gpu-h200-sxm,2026-12-14T15:00:00Z,2.3065
 sku-e00dh1moiqg9mc5ix6wj2,H200,eu-west1,gpu-h200-sxm,2026-10-26T09:00:00Z,5.24
 sku-e00dh1moiqg9mc5ix6wj2,H200,eu-west1,gpu-h200-sxm,2026-10-26T10:00:00Z,5.39
 sku-e00dh1moiqg9mc5ix6wj2,H200,eu-west1,gpu-h200-sxm,2026-10-26T11:00:00Z,5.39
@@ -10637,6 +10645,7 @@ sku-e00dh1moiqg9mc5ix6wj2,H200,eu-west1,gpu-h200-sxm,2026-12-14T11:00:00Z,2.1175
 sku-e00dh1moiqg9mc5ix6wj2,H200,eu-west1,gpu-h200-sxm,2026-12-14T12:00:00Z,2.333
 sku-e00dh1moiqg9mc5ix6wj2,H200,eu-west1,gpu-h200-sxm,2026-12-14T13:00:00Z,2.3165
 sku-e00dh1moiqg9mc5ix6wj2,H200,eu-west1,gpu-h200-sxm,2026-12-14T14:00:00Z,2.265333333
+sku-e00dh1moiqg9mc5ix6wj2,H200,eu-west1,gpu-h200-sxm,2026-12-14T15:00:00Z,2.306
 sku-e00em8l461xmyihec7sr8,H200,us-central1,gpu-h200-sxm,2026-10-26T09:00:00Z,1.15
 sku-e00em8l461xmyihec7sr8,H200,us-central1,gpu-h200-sxm,2026-10-26T10:00:00Z,1.6
 sku-e00em8l461xmyihec7sr8,H200,us-central1,gpu-h200-sxm,2026-10-26T11:00:00Z,1.95
@@ -11819,6 +11828,7 @@ sku-e00em8l461xmyihec7sr8,H200,us-central1,gpu-h200-sxm,2026-12-14T11:00:00Z,1.6
 sku-e00em8l461xmyihec7sr8,H200,us-central1,gpu-h200-sxm,2026-12-14T12:00:00Z,1.781333333
 sku-e00em8l461xmyihec7sr8,H200,us-central1,gpu-h200-sxm,2026-12-14T13:00:00Z,1.943
 sku-e00em8l461xmyihec7sr8,H200,us-central1,gpu-h200-sxm,2026-12-14T14:00:00Z,2.0
+sku-e00em8l461xmyihec7sr8,H200,us-central1,gpu-h200-sxm,2026-12-14T15:00:00Z,2.0
 sku-e00g61h0323jih8tkg5jv,RTX PRO 6000,eu-south1,gpu-rtx6000-a,2026-10-26T09:00:00Z,1.38
 sku-e00g61h0323jih8tkg5jv,RTX PRO 6000,eu-south1,gpu-rtx6000-a,2026-10-26T10:00:00Z,1.38
 sku-e00g61h0323jih8tkg5jv,RTX PRO 6000,eu-south1,gpu-rtx6000-a,2026-10-26T11:00:00Z,1.38
@@ -13001,6 +13011,7 @@ sku-e00g61h0323jih8tkg5jv,RTX PRO 6000,eu-south1,gpu-rtx6000-a,2026-12-14T11:00:
 sku-e00g61h0323jih8tkg5jv,RTX PRO 6000,eu-south1,gpu-rtx6000-a,2026-12-14T12:00:00Z,1.38
 sku-e00g61h0323jih8tkg5jv,RTX PRO 6000,eu-south1,gpu-rtx6000-a,2026-12-14T13:00:00Z,1.38
 sku-e00g61h0323jih8tkg5jv,RTX PRO 6000,eu-south1,gpu-rtx6000-a,2026-12-14T14:00:00Z,1.38
+sku-e00g61h0323jih8tkg5jv,RTX PRO 6000,eu-south1,gpu-rtx6000-a,2026-12-14T15:00:00Z,1.38
 sku-e00lxawt0lavf9i0dutiz,RTX PRO 6000,uk-south2,gpu-rtx6000-a,2026-10-26T09:00:00Z,1.38
 sku-e00lxawt0lavf9i0dutiz,RTX PRO 6000,uk-south2,gpu-rtx6000-a,2026-10-26T10:00:00Z,1.38
 sku-e00lxawt0lavf9i0dutiz,RTX PRO 6000,uk-south2,gpu-rtx6000-a,2026-10-26T11:00:00Z,1.38
@@ -14183,6 +14194,7 @@ sku-e00lxawt0lavf9i0dutiz,RTX PRO 6000,uk-south2,gpu-rtx6000-a,2026-12-14T11:00:
 sku-e00lxawt0lavf9i0dutiz,RTX PRO 6000,uk-south2,gpu-rtx6000-a,2026-12-14T12:00:00Z,1.6325
 sku-e00lxawt0lavf9i0dutiz,RTX PRO 6000,uk-south2,gpu-rtx6000-a,2026-12-14T13:00:00Z,1.739333333
 sku-e00lxawt0lavf9i0dutiz,RTX PRO 6000,uk-south2,gpu-rtx6000-a,2026-12-14T14:00:00Z,1.902333333
+sku-e00lxawt0lavf9i0dutiz,RTX PRO 6000,uk-south2,gpu-rtx6000-a,2026-12-14T15:00:00Z,1.996
 sku-e00otwkvc6gea6nmvvsda,RTX PRO 6000,us-central1,gpu-rtx6000,2026-10-26T09:00:00Z,0.94
 sku-e00otwkvc6gea6nmvvsda,RTX PRO 6000,us-central1,gpu-rtx6000,2026-10-26T10:00:00Z,0.79
 sku-e00otwkvc6gea6nmvvsda,RTX PRO 6000,us-central1,gpu-rtx6000,2026-10-26T11:00:00Z,0.94
@@ -15365,3 +15377,4 @@ sku-e00otwkvc6gea6nmvvsda,RTX PRO 6000,us-central1,gpu-rtx6000,2026-12-14T11:00:
 sku-e00otwkvc6gea6nmvvsda,RTX PRO 6000,us-central1,gpu-rtx6000,2026-12-14T12:00:00Z,1.559333333
 sku-e00otwkvc6gea6nmvvsda,RTX PRO 6000,us-central1,gpu-rtx6000,2026-12-14T13:00:00Z,1.506
 sku-e00otwkvc6gea6nmvvsda,RTX PRO 6000,us-central1,gpu-rtx6000,2026-12-14T14:00:00Z,1.505333333
+sku-e00otwkvc6gea6nmvvsda,RTX PRO 6000,us-central1,gpu-rtx6000,2026-12-14T15:00:00Z,1.483

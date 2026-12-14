@@ -50,6 +50,9 @@ h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(30px, 4.4vw, 
 .dek b { font-weight: 600; color: var(--title-red); }
 .meta { font-family: var(--mono); font-size: 12px; color: var(--muted); margin: 0; }
 
+#ramp-check { margin: 4px 0 0; font-size: 14px; color: var(--body); }
+#ramp-check[data-warning] { color: var(--accent-text); font-weight: 600; }
+
 .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 28px; }
 .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px 16px; }
 .kpi .k { font-size: 13px; color: var(--muted); }

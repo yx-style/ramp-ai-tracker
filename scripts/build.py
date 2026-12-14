@@ -1,6 +1,7 @@
 """Fetch Ramp AI Index token data and build the static tracker's data files.
 
-Outputs (only rewritten when the upstream data changes):
+Every run records its result in docs/data/ramp-status.json.
+Data outputs:
   docs/data/tracker.json          everything the page needs
   docs/data/ramp-makers-weekly.csv
   docs/data/ramp-anthropic-models-weekly.csv
@@ -129,27 +130,39 @@ def prepare_weekly(rows, required_weeks=()):
 
 
 def main():
-    raw = fetch(TOKEN_URL)
+    DOCS_DATA.mkdir(parents=True, exist_ok=True)
+    path = DOCS_DATA / "ramp-status.json"
+    previous = json.loads(path.read_text()) if path.exists() else {}
+    try:
+        raw = fetch(TOKEN_URL)
+        checked = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        week, digest = build(raw)
+    except Exception:
+        # The workflow publishes only this file on failure. Keep the last
+        # verified week and time even across repeated failed attempts.
+        write_status(path, dict(previous, status="error",
+                                attempted_at=datetime.now(timezone.utc).isoformat(timespec="seconds")))
+        raise
+    write_status(path, dict(status="ok", attempted_at=checked, checked_at=checked,
+                            week_end=week, source_sha256=digest))
+
+
+def write_status(path, status):
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(status, indent=2) + "\n")
+    tmp.replace(path)
+
+
+def build(raw):
     prev_meta = DOCS_DATA / "tracker.json"
     old = json.loads(prev_meta.read_text()) if prev_meta.exists() else {}
     prepared = prepare_weekly(json.loads(raw), old.get("weeks", ()))
-    snapshots = sorted(SNAPSHOTS.glob("*.json.gz"))
-    archived = None
     if prepared is None:
-        for path in reversed(snapshots):
-            raw = gzip.decompress(path.read_bytes())
-            prepared = prepare_weekly(json.loads(raw), old.get("weeks", ()))
-            if prepared is not None:
-                archived = path
-                print(f"Ramp weekly feed incomplete; using {path.name}")
-                break
-        else:
-            raise ValueError("No complete weekly Ramp data available")
+        raise ValueError("Incomplete Ramp weekly feed; keeping the last published data")
     data, maker_source = prepared
     digest = hashlib.sha256(raw).hexdigest()
 
     SNAPSHOTS.mkdir(parents=True, exist_ok=True)
-    DOCS_DATA.mkdir(parents=True, exist_ok=True)
 
     # Dashboard table history is kept regardless of whether the JSON changed.
     history = json.loads(DASH_HISTORY.read_text()) if DASH_HISTORY.exists() else {}
@@ -168,9 +181,8 @@ def main():
         freeze(prior_live, start)
 
     # Keep one raw snapshot per upstream change so revisions can be audited later.
-    if archived:
-        earlier = snapshots[:snapshots.index(archived)]
-    elif snapshots and raw == gzip.decompress(snapshots[-1].read_bytes()):
+    snapshots = sorted(SNAPSHOTS.glob("*.json.gz"))
+    if snapshots and raw == gzip.decompress(snapshots[-1].read_bytes()):
         earlier = snapshots[:-1]
     else:
         earlier = snapshots
@@ -245,6 +257,7 @@ def main():
             path.write_text(json.dumps(view, ensure_ascii=False, separators=(",", ":")))
         write_csvs(view, suffix)
     print(f"built {len(weeks)} weeks through {weeks[-1]}; makers={makers}")
+    return weeks[-1], digest
 
 
 def calibrate(data):
