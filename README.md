@@ -68,6 +68,6 @@ python3 -m unittest discover -s tests -p 'test_*openrouter*.py' -v
 
 [官网统计说明](https://openrouter.ai/docs/guides/features/rankings-methodology)给出隐私排除和 BYOK 上限。本站按 `variant_permaslug` 区分变体，按斜杠前的作者账号聚合厂商。CSV 的 `top9` 只计算入榜贡献，`full` 包含全部正用量模型。每组按 token 数降序排名，同量时按 ID 升序。两组份额都除以含 Others 的全榜总量。CSV 的 share 为小数，按 scope、kind 分别使用，避免重复加总。
 
-2026-12-14 对照[官网周榜](https://openrouter.ai/rankings?view=week)核实 12 月 7 至 13 日前十名及显示精度。DeepSeek V4.1 Flash 1017 为 83.8T，GLM 5.3 Flash 为 14.7T，Muse Ember 1.1 免费版为 14.5T。662 个正用量变体合计 250,018,651,245,405 tokens，等于周图前九合计加 Others。81 个作者中 deepseek 合计 101,727,728,753,907 tokens，占 40.69%。
+2026-12-14 对照[官网周榜](https://openrouter.ai/rankings?view=week)核实 12 月 7 至 13 日前十名及显示精度。DeepSeek V4.1 Flash 1017 为 83.8T，GLM 5.3 Flash 为 14.7T，Muse Ember 1.1 免费版为 14.5T。完整榜快照保存 731 项及每项的日期。39 项日期早于 12 月 13 日，其中 34 项有用量，合计 841,801,141,467 tokens，已计入全榜。页面默认显示完整榜，69 项零用量记录仅保存在归档中。662 个正用量变体合计 250,018,651,245,405 tokens，等于周图前九合计加 Others。81 个作者中 deepseek 合计 101,727,728,753,907 tokens，占 40.69%。
 
 Source: OpenRouter (openrouter.ai/rankings), as of 2026-12-14T15:04:45+00:00. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

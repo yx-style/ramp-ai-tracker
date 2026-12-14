@@ -59,7 +59,7 @@ class OpenRouterTests(unittest.TestCase):
         weeks = json.loads(self.archive.read_bytes())
         self.assertEqual(list(weeks), ["2026-11-30", "2026-12-07"])
         self.assertNotIn("full", weeks["2026-11-30"])
-        self.assertNotIn("other/zero", weeks["2026-12-07"]["full"])
+        self.assertEqual(weeks["2026-12-07"]["full"]["other/zero"], 0)
         later = now + timedelta(hours=1)
         self.update(later, self.chart(later), rows[::-1])
         self.assertEqual(saved, self.snapshot())
@@ -125,6 +125,10 @@ class OpenRouterTests(unittest.TestCase):
         # This Week, observed on 2026-12-14 UTC. Units and rounding match the rendered table.
         path = builder.ROOT / builder.PUBLIC / "openrouter.json"
         w = next(item for item in json.loads(path.read_bytes())["weeks"] if item["start"] == "2026-12-07")
+        snapshot = json.loads((builder.ROOT / builder.ARCHIVE).read_bytes())[w["start"]]
+        early = [snapshot["full"][key] for key, day in snapshot["full_dates"].items() if day < w["end"]]
+        self.assertEqual((len(early), sum(v > 0 for v in early), sum(early)), (39, 34, 841801141467))
+        self.assertEqual(w["full"]["snapshot_count"], 731)
         self.assertEqual(w["total"], 250018651245405)
         self.assertEqual(w["others"], 84708771825456)
         self.assertEqual(len(w["full"]["model"]), 662)

@@ -30,7 +30,7 @@ table.t :is(th, td):nth-child(2) { text-align: left; }
   #plot { height: 224px; }
 }
 </style>
-<script src="openrouter.js?v=1" defer></script>
+<script src="openrouter.js?v=2" defer></script>
 </head>
 <body>
 <header class="site-head">
@@ -62,13 +62,14 @@ table.t :is(th, td):nth-child(2) { text-align: left; }
       <div class="seg" id="kind" role="group" aria-label="分组">
         <button value="author" aria-pressed="true">厂商</button><button value="model" aria-pressed="false">模型</button>
       </div>
-      <label><span>范围</span><select id="scope"><option value="top9">每周前 9 个模型</option><option value="full">完整榜</option></select></label>
+      <label><span>范围</span><select id="scope"><option value="full">完整榜</option><option value="top9">历史周图 · 前 9 个模型</option></select></label>
       <label><span>比较</span><select id="series"></select></label>
       <label><span>时间</span><select id="period"><option value="26">近 26 周</option><option value="13">近 13 周</option><option value="0">全部</option></select></label>
     </div>
     <p id="coverage" class="note"></p>
     <div class="legend" id="legend"></div>
     <div class="chart"><svg id="plot" role="img" tabindex="0" aria-label="周度趋势，可用左右方向键逐周查看"></svg></div>
+    <p id="source" class="note"></p>
     <section id="leaderboard">
       <div class="y-selectors">
         <h2 id="heading">周榜</h2>
@@ -80,7 +81,6 @@ table.t :is(th, td):nth-child(2) { text-align: left; }
         <thead><tr><th>排名</th><th id="name">厂商</th><th>Token 用量</th><th>份额</th><th>较上周</th></tr></thead>
         <tbody id="rows"></tbody>
       </table></div>
-      <p id="source" class="note"></p>
     </section>
   </section>
   <section class="card method" id="method">
@@ -90,7 +90,7 @@ table.t :is(th, td):nth-child(2) { text-align: left; }
     <p>每周一更新上一个 UTC 周一至周日的<a href="https://openrouter.ai/rankings?view=week">公开排名</a>。沿用官网默认的自带密钥（BYOK）流量上限，排除私密请求。各模型的分词方式有差异。<a href="https://openrouter.ai/docs/guides/features/rankings-methodology">官方统计说明</a></p>
     <p>模型用官方变体 ID 区分，免费版等单独排名。厂商取 ID 中斜杠前的作者标识，同一作者的模型用量相加。不同账号分开统计，例如 meta 和 meta-llama。这里统计模型作者，推理服务商和母公司可能不同。</p>
     <p>每周前 9 个模型来自官网 Top Models 周图。其余模型合计为 Others，计入分母，不参与排名。该范围下，厂商用量和份额只反映入榜模型的贡献，厂商排名也只按这些模型计算。曲线空缺代表当周未单列。</p>
-    <p>完整榜取周一官网 This Week 的全部正用量变体，核对前 9 名和总量后存档。两种范围的分母都为当周公开榜的 token 总量。官网 Market Share 图按请求数计算，和这里的 token 份额口径不同。1T 为 1 万亿，1B 为 10 亿，1M 为 100 万。</p>
+    <p>完整榜保存周一官网 This Week 的全部变体。单条记录的日期可以早于周日，周内记录全部计入，用量为零的变体只存档、不排名。两种范围的分母都为当周公开榜的 token 总量。官网 Market Share 图按请求数计算，和这里的 token 份额口径不同。1T 为 1 万亿，1B 为 10 亿，1M 为 100 万。</p>
     <p>CSV 按 scope 区分 top9 和 full，按 kind 区分模型、厂商和 Others。share 为小数，各范围和分组分别使用。本站计算份额、排名与厂商合计。数据来自 OpenRouter，按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 授权使用。</p>
   </section>
 </main>

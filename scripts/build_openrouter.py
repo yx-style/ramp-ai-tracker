@@ -49,9 +49,9 @@ def ordered(values):
     return sorted(values.items(), key=lambda item: (-item[1], item[0]))
 
 
-def check_model(model, tokens):
+def check_model(model, tokens, minimum=1):
     require(re.fullmatch(r"[a-zA-Z0-9][\w.-]*/[\w.:-]+", model), f"bad model {model}")
-    require(type(tokens) is int and tokens > 0, f"bad tokens for {model}")
+    require(type(tokens) is int and tokens >= minimum, f"bad tokens for {model}")
 
 
 def check_week(start, week):
@@ -64,30 +64,35 @@ def check_week(start, week):
             check_model(model, tokens)
     if "full" in week:
         full = week["full"]
+        dates = week["full_dates"]
+        require(full.keys() == dates.keys(), "incomplete snapshot dates")
+        sunday = (date.fromisoformat(start) + timedelta(days=6)).isoformat()
+        require(min(dates.values()) >= start and max(dates.values()) == sunday,
+                "snapshot dates outside week")
         for model, tokens in full.items():
-            check_model(model, tokens)
+            check_model(model, tokens, minimum=0)
         require(sum(full.values()) == sum(chart.values()), f"weekly total mismatch on {start}")
         require(dict(ordered(full)[:9]) == {k: v for k, v in chart.items() if k != "Others"},
                 f"weekly leaders mismatch on {start}")
 
 
 def leaderboard(rows, monday):
-    # Each row is a window total. Its date is the last active day for that variant.
-    dates = set()
+    # These are window totals even when individual rows carry earlier dates.
+    dates = {}
     models = {}
     for row in rows:
         day = datetime.fromisoformat(row["date"]).date()
         require(monday - WEEK <= day < monday, "leaderboard outside target week")
-        dates.add(day)
         name = row["variant_permaslug"]
         require(name not in models, f"duplicate model {name}")
         value = row["rankingMetricValue"]
         require(type(value) is int and value >= 0 and
                 value == row["total_prompt_tokens"] + row["total_completion_tokens"],
                 f"unexpected metric for {name}")
+        dates[name] = day.isoformat()
         models[name] = value
-    require(monday - timedelta(days=1) in dates, "weekly leaderboard not ready")
-    return {k: v for k, v in models.items() if v}
+    require((monday - timedelta(days=1)).isoformat() in dates.values(), "weekly leaderboard not ready")
+    return models, dates
 
 
 def refresh(weeks, now):
@@ -109,7 +114,7 @@ def refresh(weeks, now):
     require(target in incoming, "missing latest complete week")
     # The public board rolls daily. Only Monday's trailing week spans Mon–Sun.
     if now.weekday() == 0:
-        incoming[target]["full"] = leaderboard(fetch(BOARD), monday)
+        incoming[target]["full"], incoming[target]["full_dates"] = leaderboard(fetch(BOARD), monday)
         incoming[target]["full_as_of"] = now.isoformat(timespec="seconds")
         check_week(target, incoming[target])
     for start, record in incoming.items():
@@ -144,7 +149,7 @@ def exports(weeks):
                 models = {k: v for k, v in week["chart"].items() if k != "Others"}
                 stamp = week["as_of"]
             elif "full" in week:
-                models = week["full"]
+                models = {k: v for k, v in week["full"].items() if v}
                 stamp = week["full_as_of"]
             else:
                 continue
@@ -153,6 +158,8 @@ def exports(weeks):
                 authors[name.split("/")[0]] += tokens
             source = f"Source: OpenRouter (openrouter.ai/rankings), as of {stamp}. {LICENSE}"
             entry[scope] = {"source": source}
+            if scope == "full":
+                entry[scope]["snapshot_count"] = len(week["full"])
             for kind, values in (("model", models), ("author", authors)):
                 rows = ranked(values, total)
                 entry[scope][kind] = rows

@@ -23,11 +23,13 @@ function node(tag, text, className) {
 }
 
 function overview() {
-  const w = last(weeks);
-  const prior = weeks[weeks.length - 2];
-  const count = weeks.filter(item => item.full).length;
-  $("status").textContent = `最新周 ${weekLabel(w)} UTC · 周图 ${weeks.length} 周 · 完整榜 ${count} 周`;
-  $("scope").options[1].disabled = !count;
+  const complete = weeks.filter(item => item.full);
+  const count = complete.length;
+  const w = last(complete) || last(weeks);
+  const prior = weeks[weeks.indexOf(w) - 1];
+  $("status").textContent = `${count ? "完整榜" : "周图"}最新周 ${weekLabel(w)} UTC · 完整榜 ${count} 周 · 历史周图 ${weeks.length} 周`;
+  $("scope").options[0].disabled = !count;
+  $("scope").value = count ? "full" : "top9";
   function card(label, value, note, highlight = false) {
     const el = node("div", "", highlight ? "kpi hl" : "kpi");
     el.append(node("div", label, "k"), node("div", value, "v"), node("div", note, "n"));
@@ -36,7 +38,7 @@ function overview() {
   const change = prior ? 100 * (w.total / prior.total - 1) : null;
   card("公开榜 token 总量", volume(w.total),
     prior ? `较上周 ${change >= 0 ? "+" : ""}${change.toFixed(2)}%` : weekLabel(w), true);
-  const first = w.top9.model[0];
+  const first = (w.full || w.top9).model[0];
   card("模型第一 · " + first.name.split("/")[1], percent(first.share), volume(first.tokens) + " tokens");
   const author = (w.full || w.top9).author[0];
   card((w.full ? "完整榜" : "前 9 模型") + "厂商第一 · " + author.name,
@@ -66,7 +68,7 @@ function table() {
   const query = $("search").value.toLowerCase().trim();
   const matches = rows.filter(row => row.name.toLowerCase().includes(query));
   const coverage = scope() === "top9" ? "前 9 模型覆盖 " + percent(1 - week.others / week.total)
-    : `${week.full.model.length} 个模型变体 · ${week.full.author.length} 个作者`;
+    : `快照 ${week.full.snapshot_count} 项 · ${week.full.model.length} 个正用量变体 · ${week.full.author.length} 个作者`;
   $("summary").textContent = `全榜 ${volume(week.total)} tokens · ${coverage}。末列为份额变化（百分点）。` +
     (matches.length ? "点击名称查看走势。" : "没有匹配结果。");
   const body = $("rows");
@@ -101,8 +103,10 @@ function table() {
 function render() {
   const selected = weeks.find(w => w.start === $("week").value);
   const names = $("series").value ? [$("series").value] : entries(selected).slice(0, 3).map(row => row.name);
-  const first = weeks.findIndex(w => w[scope()]);
-  visible = weeks.slice(first).slice(-Number($("period").value));
+  const available = weeks.filter(w => w[scope()]);
+  const start = weeks.indexOf(available[0]);
+  const end = weeks.indexOf(last(available));
+  visible = weeks.slice(start, end + 1).slice(-Number($("period").value));
   series = names.map(name => ({
     name, points: visible.map(w => entries(w).find(row => row.name === name))
   }));
@@ -110,7 +114,7 @@ function render() {
     ? (kind === "author" ? "只汇总每周前 9 个模型，厂商排名按入榜用量计算。" : "只显示每周前 9 个模型。") +
       "份额以含 Others 的全榜为分母，未入榜时留空。"
     : "按完整榜统计，缺少完整明细的周留空。";
-  if (visible.length === 1) note += "目前仅有一周，图中显示单点。";
+  if (visible.length === 1) note += "目前仅有一周，图中显示单点。可切换至历史周图查看前 9 个模型的走势。";
   $("coverage").textContent = note;
   table();
   draw();
