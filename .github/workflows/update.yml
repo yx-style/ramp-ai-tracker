@@ -4,13 +4,14 @@ on:
   schedule:
     - cron: "23 13 * * *"   # 每天 UTC 13:23（北京时间 21:23）
     - cron: "17 */6 * * *"  # Nebius，每 6 小时
+    - cron: "37 15 * * 1"   # OpenRouter，周一 UTC，取上周一至周日
   workflow_dispatch:
     inputs:
       source:
         type: choice
         description: 更新数据源
         default: all
-        options: [all, nebius, ramp, gpu-rent]
+        options: [all, nebius, ramp, gpu-rent, openrouter]
   push:
     branches: [main]
 
@@ -25,7 +26,7 @@ concurrency:
 
 jobs:
   update:
-    if: github.event.schedule != '17 */6 * * *' && inputs.source != 'nebius' && inputs.source != 'gpu-rent'
+    if: github.event.schedule != '17 */6 * * *' && github.event.schedule != '37 15 * * 1' && inputs.source != 'openrouter' && inputs.source != 'nebius' && inputs.source != 'gpu-rent'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -64,7 +65,7 @@ jobs:
 
   nebius:
     needs: update
-    if: "!cancelled() && github.event.schedule != '23 13 * * *' && inputs.source != 'ramp' && inputs.source != 'gpu-rent'"
+    if: "!cancelled() && github.event.schedule != '23 13 * * *' && github.event.schedule != '37 15 * * 1' && inputs.source != 'openrouter' && inputs.source != 'ramp' && inputs.source != 'gpu-rent'"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -127,9 +128,34 @@ jobs:
             git push origin HEAD:main
           fi
 
-  package:
+  openrouter:
     needs: [update, nebius, gpu-rent]
-    if: "!cancelled() && (needs.gpu-rent.result == 'success' || needs.update.result == 'success' || needs.nebius.result == 'success')"
+    if: "!cancelled() && (github.event.schedule == '37 15 * * 1' || (github.event_name == 'workflow_dispatch' && (inputs.source == 'all' || inputs.source == 'openrouter')))"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Archive and verify OpenRouter weekly rankings
+        run: |
+          python scripts/build_openrouter.py
+          python -m unittest discover -s tests -p 'test_build_openrouter.py' -v
+      - name: Commit verified OpenRouter data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- data/openrouter/weeks.json docs/data/openrouter.json docs/data/openrouter.csv
+          if ! git diff --cached --quiet; then
+            git commit -m "更新 OpenRouter 周榜"
+            git push origin HEAD:main
+          fi
+
+  package:
+    needs: [update, nebius, gpu-rent, openrouter]
+    if: "!cancelled() && (needs.openrouter.result == 'success' || needs.gpu-rent.result == 'success' || needs.update.result == 'success' || needs.nebius.result == 'success')"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -151,6 +177,8 @@ jobs:
         run: |
           pip install -r scripts/gpu-rent-requirements.txt
           python -m unittest discover -s tests -p 'test_gpu_rent.py' -v
+      - name: Verify OpenRouter exports in Pages checkout
+        run: python3 -m unittest discover -s tests -p 'test_build_openrouter.py' -v
       - uses: actions/upload-pages-artifact@v5
         with:
           path: docs

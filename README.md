@@ -53,3 +53,21 @@ Impossible Cloud 的普通预留挂牌和候补起价分别计数。GPU Rental P
 Nebius 任务用本次日线重建并验证 GPU 导出，两者一起提交。打包 Pages 时，工作流对照线上版本。首次发布或 GPU 文件有变化时，工作流在打包前重新核对合约、CSV、目录和分片。
 
 历史观察点存于 `data/gpu-rent/historical.json`，合同及出处存于 `docs/data/gpu-contracts.json`。单独运行 `python scripts/build_gpu_rent.py --export-only` 可从本地归档重建汇总，无需联网。走势图的 JSON 按同一来源、型号、实例、口径、期限和地区分组，points 每行依次为观察日、美元／GPU 小时、计算说明、来源 URL、可公开的快照路径（如有）和配置等补充字段。Nebius 现货引用已有日线归档。受限制的指数按各自条款在页面注明。
+
+## OpenRouter 公开周榜
+
+[周榜页面](docs/openrouter.html)按 UTC 周一至周日统计。每周一 15:37 UTC 运行，也可在现有 Actions 工作流选择 `openrouter` 单独更新，或选 `all` 一起更新。无需密钥。
+
+```sh
+python3 scripts/build_openrouter.py
+python3 scripts/build_openrouter.py --export-only
+python3 -m unittest discover -s tests -p 'test_*openrouter*.py' -v
+```
+
+[官网 Top Models 周图](https://openrouter.ai/api/frontend/v1/public/stats/rankings/model-rankings-chart)提供前 9 个模型及 Others。周一再取 [This Week 明细](https://openrouter.ai/api/frontend/v1/public/stats/rankings/models?view=week)，要求日期在上周内、最晚为周日，前 9 名与总量和周图一致。其余日期只能补周图，完整榜滚动更新，错过周一的完整榜留空。首次回填的 52 周自 2025-12-15 起，完整榜从 2026-12-07 当周开始。每周首次核实的数值保存在 `data/openrouter/weeks.json`，按周一起始日去重。抓取或校验失败会中止，保留原有文件。离线重建用第二条命令。
+
+[官网统计说明](https://openrouter.ai/docs/guides/features/rankings-methodology)给出隐私排除和 BYOK 上限。本站按 `variant_permaslug` 区分变体，按斜杠前的作者账号聚合厂商。CSV 的 `top9` 只计算入榜贡献，`full` 包含全部正用量模型。每组按 token 数降序排名，同量时按 ID 升序。两组份额都除以含 Others 的全榜总量。CSV 的 share 为小数，按 scope、kind 分别使用，避免重复加总。
+
+2026-12-14 对照[官网周榜](https://openrouter.ai/rankings?view=week)核实 12 月 7 至 13 日前十名及显示精度。DeepSeek V4.1 Flash 1017 为 83.8T，GLM 5.3 Flash 为 14.7T，Muse Ember 1.1 免费版为 14.5T。662 个正用量变体合计 250,018,651,245,405 tokens，等于周图前九合计加 Others。81 个作者中 deepseek 合计 101,727,728,753,907 tokens，占 40.69%。
+
+Source: OpenRouter (openrouter.ai/rankings), as of 2026-12-14T15:04:45+00:00. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
