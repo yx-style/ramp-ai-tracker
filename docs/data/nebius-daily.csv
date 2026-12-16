@@ -85,6 +85,7 @@ sku-e00k58wq19wjszct65fwm,B200,me-west1,gpu-b200-sxm-a,2026-12-11,5.978284722208
 sku-e00k58wq19wjszct65fwm,B200,me-west1,gpu-b200-sxm-a,2026-12-12,4.457340277791666,nebius_api,dynamic_spot
 sku-e00k58wq19wjszct65fwm,B200,me-west1,gpu-b200-sxm-a,2026-12-13,3.8203611110833333,nebius_api,dynamic_spot
 sku-e00k58wq19wjszct65fwm,B200,me-west1,gpu-b200-sxm-a,2026-12-14,4.684527777791667,nebius_api,dynamic_spot
+sku-e00k58wq19wjszct65fwm,B200,me-west1,gpu-b200-sxm-a,2026-12-15,4.410006944416667,nebius_api,dynamic_spot
 sku-e00fjjc4gwdx48pck9b46,B200,us-central1,gpu-b200-sxm,2026-09-20,3.95,06.ai,fixed_preemptible
 sku-e00fjjc4gwdx48pck9b46,B200,us-central1,gpu-b200-sxm,2026-09-21,3.95,06.ai,fixed_preemptible
 sku-e00fjjc4gwdx48pck9b46,B200,us-central1,gpu-b200-sxm,2026-09-22,3.95,06.ai,fixed_preemptible
@@ -171,6 +172,7 @@ sku-e00fjjc4gwdx48pck9b46,B200,us-central1,gpu-b200-sxm,2026-12-11,5.29886111112
 sku-e00fjjc4gwdx48pck9b46,B200,us-central1,gpu-b200-sxm,2026-12-12,3.8483055555416663,nebius_api,dynamic_spot
 sku-e00fjjc4gwdx48pck9b46,B200,us-central1,gpu-b200-sxm,2026-12-13,3.6033958333333334,nebius_api,dynamic_spot
 sku-e00fjjc4gwdx48pck9b46,B200,us-central1,gpu-b200-sxm,2026-12-14,3.373847222208333,nebius_api,dynamic_spot
+sku-e00fjjc4gwdx48pck9b46,B200,us-central1,gpu-b200-sxm,2026-12-15,3.402798611125,nebius_api,dynamic_spot
 sku-e00vd4x28cozliwb6g4vh,B300,eu-west2,gpu-b300-sxm,2026-09-20,4.3,06.ai,fixed_preemptible
 sku-e00vd4x28cozliwb6g4vh,B300,eu-west2,gpu-b300-sxm,2026-09-21,4.3,06.ai,fixed_preemptible
 sku-e00vd4x28cozliwb6g4vh,B300,eu-west2,gpu-b300-sxm,2026-09-22,4.3,06.ai,fixed_preemptible
@@ -257,6 +259,7 @@ sku-e00vd4x28cozliwb6g4vh,B300,eu-west2,gpu-b300-sxm,2026-12-11,11.1051840277916
 sku-e00vd4x28cozliwb6g4vh,B300,eu-west2,gpu-b300-sxm,2026-12-12,4.3566701388333335,nebius_api,dynamic_spot
 sku-e00vd4x28cozliwb6g4vh,B300,eu-west2,gpu-b300-sxm,2026-12-13,5.4376944445,nebius_api,dynamic_spot
 sku-e00vd4x28cozliwb6g4vh,B300,eu-west2,gpu-b300-sxm,2026-12-14,6.654100694416667,nebius_api,dynamic_spot
+sku-e00vd4x28cozliwb6g4vh,B300,eu-west2,gpu-b300-sxm,2026-12-15,7.56202777775,nebius_api,dynamic_spot
 sku-e00fmto201j24eyp0841g,B300,uk-south1,gpu-b300-sxm,2026-09-20,4.3,06.ai,fixed_preemptible
 sku-e00fmto201j24eyp0841g,B300,uk-south1,gpu-b300-sxm,2026-09-21,4.3,06.ai,fixed_preemptible
 sku-e00fmto201j24eyp0841g,B300,uk-south1,gpu-b300-sxm,2026-09-22,4.3,06.ai,fixed_preemptible
@@ -343,6 +346,7 @@ sku-e00fmto201j24eyp0841g,B300,uk-south1,gpu-b300-sxm,2026-12-11,7.8288402777916
 sku-e00fmto201j24eyp0841g,B300,uk-south1,gpu-b300-sxm,2026-12-12,6.206409722208334,nebius_api,dynamic_spot
 sku-e00fmto201j24eyp0841g,B300,uk-south1,gpu-b300-sxm,2026-12-13,7.1246111110833334,nebius_api,dynamic_spot
 sku-e00fmto201j24eyp0841g,B300,uk-south1,gpu-b300-sxm,2026-12-14,6.916833333375,nebius_api,dynamic_spot
+sku-e00fmto201j24eyp0841g,B300,uk-south1,gpu-b300-sxm,2026-12-15,7.0643680555833335,nebius_api,dynamic_spot
 sku-e00hfg6dlxtt9ji6fqo9u,B300,us-north1,gpu-b300-sxm,2026-09-20,4.3,06.ai,fixed_preemptible
 sku-e00hfg6dlxtt9ji6fqo9u,B300,us-north1,gpu-b300-sxm,2026-09-21,4.3,06.ai,fixed_preemptible
 sku-e00hfg6dlxtt9ji6fqo9u,B300,us-north1,gpu-b300-sxm,2026-09-22,4.3,06.ai,fixed_preemptible
@@ -429,6 +433,7 @@ sku-e00hfg6dlxtt9ji6fqo9u,B300,us-north1,gpu-b300-sxm,2026-12-11,10.135506944458
 sku-e00hfg6dlxtt9ji6fqo9u,B300,us-north1,gpu-b300-sxm,2026-12-12,5.807062499958334,nebius_api,dynamic_spot
 sku-e00hfg6dlxtt9ji6fqo9u,B300,us-north1,gpu-b300-sxm,2026-12-13,5.05603472225,nebius_api,dynamic_spot
 sku-e00hfg6dlxtt9ji6fqo9u,B300,us-north1,gpu-b300-sxm,2026-12-14,8.119076388875,nebius_api,dynamic_spot
+sku-e00hfg6dlxtt9ji6fqo9u,B300,us-north1,gpu-b300-sxm,2026-12-15,5.634722222250001,nebius_api,dynamic_spot
 sku-e00ljkedv5qtbwhikuoct,H100,eu-north1,gpu-h100-sxm,2026-09-20,2.15,06.ai,fixed_preemptible
 sku-e00ljkedv5qtbwhikuoct,H100,eu-north1,gpu-h100-sxm,2026-09-21,2.15,06.ai,fixed_preemptible
 sku-e00ljkedv5qtbwhikuoct,H100,eu-north1,gpu-h100-sxm,2026-09-22,2.15,06.ai,fixed_preemptible
@@ -515,6 +520,7 @@ sku-e00ljkedv5qtbwhikuoct,H100,eu-north1,gpu-h100-sxm,2026-12-11,2.218326388875,
 sku-e00ljkedv5qtbwhikuoct,H100,eu-north1,gpu-h100-sxm,2026-12-12,1.9742430555416668,nebius_api,dynamic_spot
 sku-e00ljkedv5qtbwhikuoct,H100,eu-north1,gpu-h100-sxm,2026-12-13,1.2468368055416665,nebius_api,dynamic_spot
 sku-e00ljkedv5qtbwhikuoct,H100,eu-north1,gpu-h100-sxm,2026-12-14,1.7609444444166666,nebius_api,dynamic_spot
+sku-e00ljkedv5qtbwhikuoct,H100,eu-north1,gpu-h100-sxm,2026-12-15,2.295854166625,nebius_api,dynamic_spot
 sku-e00agrh84hf7fwlrgsfsv,H200,eu-north1,gpu-h200-sxm,2026-09-20,2.45,06.ai,fixed_preemptible
 sku-e00agrh84hf7fwlrgsfsv,H200,eu-north1,gpu-h200-sxm,2026-09-21,2.45,06.ai,fixed_preemptible
 sku-e00agrh84hf7fwlrgsfsv,H200,eu-north1,gpu-h200-sxm,2026-09-22,2.45,06.ai,fixed_preemptible
@@ -601,6 +607,7 @@ sku-e00agrh84hf7fwlrgsfsv,H200,eu-north1,gpu-h200-sxm,2026-12-11,2.4884166666666
 sku-e00agrh84hf7fwlrgsfsv,H200,eu-north1,gpu-h200-sxm,2026-12-12,2.457340277791667,nebius_api,dynamic_spot
 sku-e00agrh84hf7fwlrgsfsv,H200,eu-north1,gpu-h200-sxm,2026-12-13,2.1580833333333334,nebius_api,dynamic_spot
 sku-e00agrh84hf7fwlrgsfsv,H200,eu-north1,gpu-h200-sxm,2026-12-14,2.447131944458333,nebius_api,dynamic_spot
+sku-e00agrh84hf7fwlrgsfsv,H200,eu-north1,gpu-h200-sxm,2026-12-15,2.424638888916667,nebius_api,dynamic_spot
 sku-e00l6fc62duwaorcm7u4l,H200,eu-north2,gpu-h200-sxm,2026-10-27,0.79,nebius_api,dynamic_spot
 sku-e00l6fc62duwaorcm7u4l,H200,eu-north2,gpu-h200-sxm,2026-10-28,0.79,nebius_api,dynamic_spot
 sku-e00l6fc62duwaorcm7u4l,H200,eu-north2,gpu-h200-sxm,2026-10-29,0.79,nebius_api,dynamic_spot
@@ -650,6 +657,7 @@ sku-e00l6fc62duwaorcm7u4l,H200,eu-north2,gpu-h200-sxm,2026-12-11,2.198625,nebius
 sku-e00l6fc62duwaorcm7u4l,H200,eu-north2,gpu-h200-sxm,2026-12-12,2.0402152777500002,nebius_api,dynamic_spot
 sku-e00l6fc62duwaorcm7u4l,H200,eu-north2,gpu-h200-sxm,2026-12-13,1.8144374999583333,nebius_api,dynamic_spot
 sku-e00l6fc62duwaorcm7u4l,H200,eu-north2,gpu-h200-sxm,2026-12-14,2.302638888875,nebius_api,dynamic_spot
+sku-e00l6fc62duwaorcm7u4l,H200,eu-north2,gpu-h200-sxm,2026-12-15,3.0158055555416667,nebius_api,dynamic_spot
 sku-e00dh1moiqg9mc5ix6wj2,H200,eu-west1,gpu-h200-sxm,2026-09-20,2.45,06.ai,fixed_preemptible
 sku-e00dh1moiqg9mc5ix6wj2,H200,eu-west1,gpu-h200-sxm,2026-09-21,2.45,06.ai,fixed_preemptible
 sku-e00dh1moiqg9mc5ix6wj2,H200,eu-west1,gpu-h200-sxm,2026-09-22,2.45,06.ai,fixed_preemptible
@@ -736,6 +744,7 @@ sku-e00dh1moiqg9mc5ix6wj2,H200,eu-west1,gpu-h200-sxm,2026-12-11,2.43980555554166
 sku-e00dh1moiqg9mc5ix6wj2,H200,eu-west1,gpu-h200-sxm,2026-12-12,2.0615486110416668,nebius_api,dynamic_spot
 sku-e00dh1moiqg9mc5ix6wj2,H200,eu-west1,gpu-h200-sxm,2026-12-13,1.7764652777916667,nebius_api,dynamic_spot
 sku-e00dh1moiqg9mc5ix6wj2,H200,eu-west1,gpu-h200-sxm,2026-12-14,1.9499513888333333,nebius_api,dynamic_spot
+sku-e00dh1moiqg9mc5ix6wj2,H200,eu-west1,gpu-h200-sxm,2026-12-15,2.3071111111250002,nebius_api,dynamic_spot
 sku-e00em8l461xmyihec7sr8,H200,us-central1,gpu-h200-sxm,2026-09-20,2.45,06.ai,fixed_preemptible
 sku-e00em8l461xmyihec7sr8,H200,us-central1,gpu-h200-sxm,2026-09-21,2.45,06.ai,fixed_preemptible
 sku-e00em8l461xmyihec7sr8,H200,us-central1,gpu-h200-sxm,2026-09-22,2.45,06.ai,fixed_preemptible
@@ -822,6 +831,7 @@ sku-e00em8l461xmyihec7sr8,H200,us-central1,gpu-h200-sxm,2026-12-11,3.81306250004
 sku-e00em8l461xmyihec7sr8,H200,us-central1,gpu-h200-sxm,2026-12-12,3.07465277775,nebius_api,dynamic_spot
 sku-e00em8l461xmyihec7sr8,H200,us-central1,gpu-h200-sxm,2026-12-13,1.70971527775,nebius_api,dynamic_spot
 sku-e00em8l461xmyihec7sr8,H200,us-central1,gpu-h200-sxm,2026-12-14,1.8155833333333333,nebius_api,dynamic_spot
+sku-e00em8l461xmyihec7sr8,H200,us-central1,gpu-h200-sxm,2026-12-15,2.3178819444166665,nebius_api,dynamic_spot
 sku-e00g61h0323jih8tkg5jv,RTX PRO 6000,eu-south1,gpu-rtx6000-a,2026-09-20,0.95,06.ai,fixed_preemptible
 sku-e00g61h0323jih8tkg5jv,RTX PRO 6000,eu-south1,gpu-rtx6000-a,2026-09-21,0.95,06.ai,fixed_preemptible
 sku-e00g61h0323jih8tkg5jv,RTX PRO 6000,eu-south1,gpu-rtx6000-a,2026-09-22,0.95,06.ai,fixed_preemptible
@@ -908,6 +918,7 @@ sku-e00g61h0323jih8tkg5jv,RTX PRO 6000,eu-south1,gpu-rtx6000-a,2026-12-11,1.7609
 sku-e00g61h0323jih8tkg5jv,RTX PRO 6000,eu-south1,gpu-rtx6000-a,2026-12-12,1.3942291666666666,nebius_api,dynamic_spot
 sku-e00g61h0323jih8tkg5jv,RTX PRO 6000,eu-south1,gpu-rtx6000-a,2026-12-13,1.38,nebius_api,dynamic_spot
 sku-e00g61h0323jih8tkg5jv,RTX PRO 6000,eu-south1,gpu-rtx6000-a,2026-12-14,1.38,nebius_api,dynamic_spot
+sku-e00g61h0323jih8tkg5jv,RTX PRO 6000,eu-south1,gpu-rtx6000-a,2026-12-15,1.38,nebius_api,dynamic_spot
 sku-e00lxawt0lavf9i0dutiz,RTX PRO 6000,uk-south2,gpu-rtx6000-a,2026-09-20,0.95,06.ai,fixed_preemptible
 sku-e00lxawt0lavf9i0dutiz,RTX PRO 6000,uk-south2,gpu-rtx6000-a,2026-09-21,0.95,06.ai,fixed_preemptible
 sku-e00lxawt0lavf9i0dutiz,RTX PRO 6000,uk-south2,gpu-rtx6000-a,2026-09-22,0.95,06.ai,fixed_preemptible
@@ -994,6 +1005,7 @@ sku-e00lxawt0lavf9i0dutiz,RTX PRO 6000,uk-south2,gpu-rtx6000-a,2026-12-11,16.074
 sku-e00lxawt0lavf9i0dutiz,RTX PRO 6000,uk-south2,gpu-rtx6000-a,2026-12-12,7.502909722208333,nebius_api,dynamic_spot
 sku-e00lxawt0lavf9i0dutiz,RTX PRO 6000,uk-south2,gpu-rtx6000-a,2026-12-13,1.6366458333333334,nebius_api,dynamic_spot
 sku-e00lxawt0lavf9i0dutiz,RTX PRO 6000,uk-south2,gpu-rtx6000-a,2026-12-14,2.3283055555416667,nebius_api,dynamic_spot
+sku-e00lxawt0lavf9i0dutiz,RTX PRO 6000,uk-south2,gpu-rtx6000-a,2026-12-15,3.9209618055833335,nebius_api,dynamic_spot
 sku-e00otwkvc6gea6nmvvsda,RTX PRO 6000,us-central1,gpu-rtx6000,2026-09-20,0.95,06.ai,fixed_preemptible
 sku-e00otwkvc6gea6nmvvsda,RTX PRO 6000,us-central1,gpu-rtx6000,2026-09-21,0.95,06.ai,fixed_preemptible
 sku-e00otwkvc6gea6nmvvsda,RTX PRO 6000,us-central1,gpu-rtx6000,2026-09-22,0.95,06.ai,fixed_preemptible
@@ -1080,3 +1092,4 @@ sku-e00otwkvc6gea6nmvvsda,RTX PRO 6000,us-central1,gpu-rtx6000,2026-12-11,4.7907
 sku-e00otwkvc6gea6nmvvsda,RTX PRO 6000,us-central1,gpu-rtx6000,2026-12-12,4.039868055583333,nebius_api,dynamic_spot
 sku-e00otwkvc6gea6nmvvsda,RTX PRO 6000,us-central1,gpu-rtx6000,2026-12-13,2.380125,nebius_api,dynamic_spot
 sku-e00otwkvc6gea6nmvvsda,RTX PRO 6000,us-central1,gpu-rtx6000,2026-12-14,1.8515347222083334,nebius_api,dynamic_spot
+sku-e00otwkvc6gea6nmvvsda,RTX PRO 6000,us-central1,gpu-rtx6000,2026-12-15,2.436888888875,nebius_api,dynamic_spot
