@@ -94,3 +94,20 @@ class RampCheck(unittest.TestCase):
         error = json.loads(self.status.read_text())
         self.assertEqual(error["status"], "error")
         self.assertEqual(error["checked_at"], first["checked_at"])
+
+    def test_rebuild_friday_history_without_splicing_sundays(self):
+        rows = json.loads(self.raw)
+        weeks = sorted({r["period_end"] for r in rows if r["period_grain"] == "weekly"})
+        sundays = [(date.fromisoformat(w) + timedelta(days=2)).isoformat() for w in weeks[:-1]]
+        self.docs.mkdir()
+        self.tracker.write_text(json.dumps({"weeks": sundays, "maker_source": "model_sum"}))
+        (build.ARCHIVE / "2025-01-06_official.json").write_text("{}")
+        with self.assertRaises(ValueError):
+            self.run_check(json.dumps([r for r in rows if r["period_end"] != weeks[0]]).encode())
+        self.assertEqual(json.loads(self.tracker.read_text())["weeks"], sundays)
+        self.run_check(self.raw)
+        for path in self.docs.glob("tracker*.json"):
+            view = json.loads(path.read_text())
+            self.assertEqual(view["weeks"], weeks)
+            self.assertTrue(all(date.fromisoformat(w).weekday() == 4 for w in weeks))
+            self.assertEqual(len(view["calibers"]), 1)

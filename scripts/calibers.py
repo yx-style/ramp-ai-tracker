@@ -19,12 +19,12 @@ def freeze(view, start):
         return
     record = {key: view[key] for key in (*TABLES, "weeks", "week_start", "usd", "maker_source", "source_sha256")}
     record.update(start=start, end=end)
-    with (ARCHIVE / f"{start}_{view['maker_source']}.json").open("x") as file:
+    with (ARCHIVE / f"{start}_fri_{view['maker_source']}.json").open("x") as file:
         json.dump(record, file, ensure_ascii=False, separators=(",", ":"))
 
 
 def compose(live):
-    records = [json.loads(p.read_text()) for p in sorted(ARCHIVE.glob("*.json"))]
+    records = [json.loads(p.read_text()) for p in sorted(ARCHIVE.glob("*_fri_*.json"))]
     start = next_day(records[-1]["end"]) if records else live["week_start"][0]
     periods = records + [dict(live, start=start, end=None)]
     history = []

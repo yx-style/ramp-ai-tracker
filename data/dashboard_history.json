@@ -483,5 +483,102 @@
    }
   ],
   "week_end": "2026-12-11"
+ },
+ "2026-12-18": {
+  "prev_week_end": "2026-11-20",
+  "rows": [
+   {
+    "change": "-1.5pts",
+    "cur": 56.5,
+    "metric": "Share of token spend",
+    "prev": 58.0,
+    "who": "Anthropic"
+   },
+   {
+    "change": "+1.1pts",
+    "cur": 38.8,
+    "metric": "Share of token spend",
+    "prev": 37.7,
+    "who": "OpenAI"
+   },
+   {
+    "change": "+0.8pts",
+    "cur": 2.3,
+    "metric": "Share of token spend",
+    "prev": 1.5,
+    "who": "Google"
+   },
+   {
+    "change": "-0.5pts",
+    "cur": 2.1,
+    "metric": "Share of token spend",
+    "prev": 2.6,
+    "who": "xAI"
+   },
+   {
+    "change": "+0.1pts",
+    "cur": 0.1,
+    "metric": "Share of token spend",
+    "prev": 0.1,
+    "who": "Moonshot"
+   },
+   {
+    "change": "-3.6pts",
+    "cur": 55.3,
+    "metric": "Share of token volume",
+    "prev": 59.0,
+    "who": "Anthropic"
+   },
+   {
+    "change": "+3.5pts",
+    "cur": 42.1,
+    "metric": "Share of token volume",
+    "prev": 38.6,
+    "who": "OpenAI"
+   },
+   {
+    "change": "-0.4pts",
+    "cur": 1.0,
+    "metric": "Share of token volume",
+    "prev": 1.4,
+    "who": "xAI"
+   },
+   {
+    "change": "+0.3pts",
+    "cur": 0.9,
+    "metric": "Share of token volume",
+    "prev": 0.7,
+    "who": "Google"
+   },
+   {
+    "change": "+0.2pts",
+    "cur": 0.4,
+    "metric": "Share of token volume",
+    "prev": 0.2,
+    "who": "DeepSeek"
+   },
+   {
+    "change": "-12.1%",
+    "cur": 0.4,
+    "metric": "Blended price per million tokens",
+    "prev": 0.45,
+    "who": "OpenAI & Anthropic"
+   },
+   {
+    "change": "-24.3%",
+    "cur": 0.29,
+    "metric": "Blended price per million tokens",
+    "prev": 0.38,
+    "who": "OpenAI"
+   },
+   {
+    "change": "-3.6%",
+    "cur": 0.48,
+    "metric": "Blended price per million tokens",
+    "prev": 0.5,
+    "who": "Anthropic"
+   }
+  ],
+  "week_end": "2026-12-18"
  }
 }

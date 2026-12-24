@@ -23,6 +23,7 @@
   const W = D.weeks, L = W.length - 1;
   const ids = D.caliber_by_week;
   const periods = D.calibers;
+  if (periods.length === 1) document.getElementById("caliber-mode").style.display = "none";
   const name = p => p.maker_source === "official" ? "官方厂商指数" : "模型汇总";
   const source = i => {
     const p = periods[ids[i]];
@@ -91,7 +92,7 @@
   const U = periods[ids[L]].usd;
   const range = values => values.map(x => chg(x)).join(" 至 ");
   document.getElementById("caliber-history").innerHTML =
-    "<thead><tr>" + ["版本生效日期（周一至周日）","厂商来源","美元／支出点","token／用量点","月度支出偏差","月度用量偏差"].map(x => `<th>${x}</th>`).join("") + "</tr></thead><tbody>" +
+    "<thead><tr>" + ["版本生效日期（周六至周五）","厂商来源","美元／支出点","token／用量点","月度支出偏差","月度用量偏差"].map(x => `<th>${x}</th>`).join("") + "</tr></thead><tbody>" +
     periods.map(p => `<tr><td>${p.start} 至 ${p.end || "今"}</td><td>${name(p)}</td><td>${p.usd.usd_per_spend_point.toLocaleString("en-US",{maximumFractionDigits:2})}</td><td>${p.usd.tokens_per_volume_point.toExponential(5)}</td><td>${range(p.usd.usd_per_spend_point_monthly_error)}</td><td>${range(p.usd.tokens_per_volume_point_monthly_error)}</td></tr>`).join("") + "</tbody>";
   const windowNote = `最近四周（${windowSource(L-3,L)}），前四周（${windowSource(L-7,L-4)}）。`;
   document.getElementById("kpi-period").textContent = `本周采用${source(L)}，四周前采用${source(L-4)}。${windowNote}`;
@@ -153,7 +154,7 @@
       const days = Math.floor((Date.parse(check.checked_at) - Date.parse(W[L])) / 86400000);
       notice.toggleAttribute("data-warning", days >= 7);
       notice.textContent = days >= 7
-        ? `检查时，Ramp 尚未发布新一周的数据，距数据截至日已过 ${days} 天。`
+        ? `距接口最新数据截至日已过 ${days} 天。`
         : "检查时，本站数据与 Ramp 最新周一致。";
     } catch {
       meta.textContent = asOf;

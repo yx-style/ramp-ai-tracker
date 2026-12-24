@@ -30,7 +30,7 @@ SNAPSHOTS = ROOT / "data" / "snapshots"
 DASH_HISTORY = ROOT / "data" / "dashboard_history.json"
 CALIBRATION = ROOT / "data" / "calibration.json"
 
-TOKEN_URL = "https://ramp.com/data/ai-index/chart-data/tokenVolumes"
+TOKEN_URL = "https://ramp.com/data/ai-index/token-data/tokenVolumes"
 DASH_URL = "https://ramp.com/data/ai-index"
 UA = {"User-Agent": "Mozilla/5.0 (ramp-ai-tracker; github actions)"}
 
@@ -100,6 +100,9 @@ def prepare_weekly(rows, required_weeks=()):
            for a, b in zip(weeks, weeks[1:])):
         return None
 
+    if any(date.fromisoformat(r["period_end"]) - date.fromisoformat(r["period_start"]) != timedelta(days=6)
+           for r in weekly):
+        return None
     models = [r for r in weekly if r["dimension_type"] == "model"]
     totals = defaultdict(float)
     starts = {}
@@ -156,10 +159,21 @@ def write_status(path, status):
 def build(raw):
     prev_meta = DOCS_DATA / "tracker.json"
     old = json.loads(prev_meta.read_text()) if prev_meta.exists() else {}
-    prepared = prepare_weekly(json.loads(raw), old.get("weeks", ()))
+    rows = json.loads(raw)
+    required = old.get("weeks", ())
+    # Ramp republished the full history on a Saturday-Friday calendar.
+    # Require all corresponding Fridays, never merge overlapping weeks.
+    migrating = bool(required and date.fromisoformat(required[-1]).weekday() == 6)
+    if migrating:
+        required = [(date.fromisoformat(w) - timedelta(days=2)).isoformat() for w in required]
+    prepared = prepare_weekly(rows, required)
     if prepared is None:
         raise ValueError("Incomplete Ramp weekly feed; keeping the last published data")
     data, maker_source = prepared
+    if any(date.fromisoformat(r["period_end"]).weekday() != 4 for r in data):
+        raise ValueError("Expected Ramp Friday week ends")
+    if migrating and max(r["period_end"] for r in data) < old["weeks"][-1]:
+        raise ValueError("Ramp migration would move the latest week backwards")
     digest = hashlib.sha256(raw).hexdigest()
 
     SNAPSHOTS.mkdir(parents=True, exist_ok=True)
@@ -175,8 +189,8 @@ def build(raw):
     prior_live = json.loads(latest_path.read_text()) if latest_path.exists() else old
     # A source transition closes the prior period. Same-schema methodology changes
     # can be explicitly declared once the upstream change has been identified.
-    if prior_live and (prior_live.get("maker_source") != maker_source or "--new-caliber" in sys.argv):
-        frozen = sorted(ARCHIVE.glob("*.json"))
+    if prior_live and not migrating and (prior_live.get("maker_source") != maker_source or "--new-caliber" in sys.argv):
+        frozen = sorted(ARCHIVE.glob("*_fri_*.json"))
         start = next_day(json.loads(frozen[-1].read_text())["end"]) if frozen else prior_live["week_start"][0]
         freeze(prior_live, start)
 
@@ -193,7 +207,7 @@ def build(raw):
     prev_snapshot = None
     for path in reversed(earlier):
         previous = prepare_weekly(json.loads(gzip.decompress(path.read_bytes())))
-        if previous is not None:
+        if previous is not None and date.fromisoformat(previous[0][0]["period_end"]).weekday() == 4:
             prev_snapshot = (path.name, *previous)
             break
 
@@ -263,7 +277,7 @@ def build(raw):
 def calibrate(data):
     """Dollars and tokens per maker-level index point, fitted on the archived dollar payload.
 
-    Weeks are spread evenly over their days so the archived (Sat-Fri) and current (Mon-Sun) bins
+    Weeks are spread evenly over their days so the archived and current weekly bins
     can be compared over identical calendar months. Refitted on every build because Ramp rescales
     the index whenever a new weekly high appears.
     """

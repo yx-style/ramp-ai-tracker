@@ -4,11 +4,13 @@
 
 - 页面：`docs/`（静态 HTML，无构建依赖），由 GitHub Pages 发布
 - 数据：`scripts/build.py` 抓取接口和看板 Tokenomics 表，生成 `docs/data/`；每次接口数据变化在 `data/snapshots/` 留一份原始快照，用于对比修订
-- 更新：`.github/workflows/update.yml` 每天检查一次 tokenVolumes，在 `docs/data/ramp-status.json` 记录最近尝试时间、结果和上次成功核实的数据。失败时工作流报错，只提交检查记录，保留已发布的周数据。检查时距最新周末满 7 天，首页提示 Ramp 尚未发布新一周的数据。
+- 更新：`.github/workflows/update.yml` 每天检查一次 tokenVolumes，在 `docs/data/ramp-status.json` 记录最近尝试时间、结果和上次成功核实的数据。失败时工作流报错，只提交检查记录，保留已发布的周数据。检查时距最新周末满 7 天，首页提示距接口最新一期的天数。
 
-默认按周拼接。2026-11-01 及以前使用官方厂商指数和当时的模型序列，冻结数据来自 `2026-11-19T0749Z.json.gz`，与 `3c4c2ca` 发布的周序列相同。11 月 2 日起按模型汇总。页面可切换到最新口径全历史，CSV 与当前视图一致。
+当前使用 `/data/ai-index/token-data/tokenVolumes` 的周六至周五序列，整段重建。仅拼接带 `_fri_` 的同日历存档。
 
-`data/calibers/<生效周一>_<来源>.json` 保存截至切换前最后一周的厂商、系列和模型指数、原始快照 SHA-256、换算系数与逐月误差范围。每周优先取完整的官方厂商序列；同等精度取当周生效的版本。拼接版 JSON 用 `caliber_by_week` 指向 `calibers` 中的对应记录，混合序列的顶层 `usd` 为空。厂商来源发生变化时，构建从上一次发布的 `tracker-latest.json` 自动冻结旧口径，仅创建新文件。若 Ramp 公布了厂商来源不变的方法调整，在首次构建该次数据时运行 `python3 scripts/build.py --new-caliber`。常规历史修订和指数缩放仍在当前口径内更新。
+旧版周日序列截至 2026-11-15。2026-11-01 及以前使用官方厂商指数和当时的模型序列，冻结数据来自 `2026-11-19T0749Z.json.gz`，与 `3c4c2ca` 发布的周序列相同。11 月 2 日起按模型汇总。页面可切换到最新口径全历史，CSV 与当前视图一致。
+
+`data/calibers/<生效周六>_fri_<来源>.json` 保存截至切换前最后一周的厂商、系列和模型指数、原始快照 SHA-256、换算系数与逐月误差范围。每周优先取完整的官方厂商序列；同等精度取当周生效的版本。拼接版 JSON 用 `caliber_by_week` 指向 `calibers` 中的对应记录，混合序列的顶层 `usd` 为空。厂商来源发生变化时，构建从上一次发布的 `tracker-latest.json` 自动冻结旧口径，仅创建新文件。若 Ramp 公布了厂商来源不变的方法调整，在首次构建该次数据时运行 `python3 scripts/build.py --new-caliber`。常规历史修订和指数缩放仍在当前口径内更新。
 
 本地预览：
 
